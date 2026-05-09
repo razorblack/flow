@@ -3,9 +3,11 @@ import { AppShell } from "@/components/flow/AppShell";
 import { StatusBadge } from "@/components/flow/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { workflows } from "@/lib/flow/data";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, Webhook, Clock, Plus, MoreHorizontal, Play } from "lucide-react";
 import { motion } from "framer-motion";
+import { api } from "@/lib/api";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/workflows")({
   head: () => ({
@@ -19,11 +21,33 @@ export const Route = createFileRoute("/workflows")({
 
 function WorkflowsLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const queryClient = useQueryClient();
+  const workflowsQuery = useQuery({
+    queryKey: ["workflows"],
+    queryFn: async () => {
+      const data = await api.workflows.list();
+      return data.map(api.ui.toWorkflowCard);
+    },
+  });
+  const runMutation = useMutation({
+    mutationFn: (workflowId: string) => api.executions.create(workflowId),
+    onSuccess: () => {
+      toast.success("Execution started");
+      queryClient.invalidateQueries({ queryKey: ["executions"] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to start execution");
+    },
+  });
+
   if (path !== "/workflows") return <Outlet />;
+  const workflows = workflowsQuery.data ?? [];
+  const activeCount = workflows.filter((workflow) => workflow.status === "running").length;
+
   return (
     <AppShell
       title="Workflows"
-      subtitle={`${workflows.length} workflows · 6 active`}
+      subtitle={`${workflows.length} workflows · ${activeCount} active`}
       action={
         <Button asChild variant="hero" size="sm">
           <Link to="/workflows/builder">
@@ -55,6 +79,19 @@ function WorkflowsLayout() {
             ))}
           </div>
         </div>
+
+        {workflowsQuery.isLoading && (
+          <div className="rounded-xl glass p-5 text-sm text-muted-foreground">
+            Loading workflows…
+          </div>
+        )}
+        {workflowsQuery.isError && (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
+            {workflowsQuery.error instanceof Error
+              ? workflowsQuery.error.message
+              : "Failed to load workflows"}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {workflows.map((w, i) => (
@@ -117,7 +154,12 @@ function WorkflowsLayout() {
                 <Button asChild size="sm" variant="glass" className="flex-1">
                   <Link to="/workflows/builder">Open builder</Link>
                 </Button>
-                <Button size="sm" variant="hero">
+                <Button
+                  size="sm"
+                  variant="hero"
+                  onClick={() => runMutation.mutate(w.id)}
+                  disabled={runMutation.isPending}
+                >
                   <Play className="h-3.5 w-3.5" />
                   Run
                 </Button>

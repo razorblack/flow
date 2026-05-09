@@ -4,8 +4,9 @@ import { Github, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { api } from "@/lib/api";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -53,7 +54,7 @@ function Signup() {
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e?: React.FormEvent) {
+  async function handleSubmit(e?: FormEvent) {
     e?.preventDefault?.();
     if (password !== confirm) {
       toast.error("Passwords do not match");
@@ -61,17 +62,12 @@ function Signup() {
     }
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, first_name: firstName, last_name: lastName }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body?.message || "Signup failed");
+      await api.auth.signup({ email, password, firstName, lastName });
       toast.success("Account created — please sign in");
       router.navigate({ to: "/login" });
-    } catch (err: any) {
-      toast.error(err.message || "Signup failed");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Signup failed";
+      toast.error(message);
     } finally {
       setLoading(false);
     }

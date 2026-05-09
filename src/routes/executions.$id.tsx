@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/flow/AppShell";
 import { StatusBadge } from "@/components/flow/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { executions, sampleLogs } from "@/lib/flow/data";
+import { sampleLogs, type ExecStatus } from "@/lib/flow/data";
 import {
   ArrowLeft,
   Pause,
@@ -15,6 +16,8 @@ import {
   Hash,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { api, mapBackendStatus } from "@/lib/api";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/executions/$id")({
   head: ({ params }) => ({
@@ -26,18 +29,18 @@ export const Route = createFileRoute("/executions/$id")({
   component: ExecutionDetail,
 });
 
-const timeline: {
+const fallbackTimeline: {
   id: string;
   title: string;
-  status: import("@/lib/flow/data").ExecStatus;
+  status: ExecStatus;
   t: string;
   dur: string;
 }[] = [
-  { id: "trigger", title: "Webhook received", status: "success" as const, t: "+0ms", dur: "24ms" },
-  { id: "http_1", title: "Fetch Charge", status: "success" as const, t: "+80ms", dur: "412ms" },
-  { id: "cond_1", title: "Amount > $10", status: "success" as const, t: "+580ms", dur: "8ms" },
-  { id: "http_2", title: "Post to Warehouse", status: "running" as const, t: "+612ms", dur: "—" },
-  { id: "notify_1", title: "Notify #payments", status: "queued" as const, t: "—", dur: "—" },
+  { id: "trigger", title: "Webhook received", status: "success", t: "+0ms", dur: "24ms" },
+  { id: "http_1", title: "Fetch Charge", status: "success", t: "+80ms", dur: "412ms" },
+  { id: "cond_1", title: "Amount > $10", status: "success", t: "+580ms", dur: "8ms" },
+  { id: "http_2", title: "Post to Warehouse", status: "running", t: "+612ms", dur: "—" },
+  { id: "notify_1", title: "Notify #payments", status: "queued", t: "—", dur: "—" },
 ];
 
 const levelColor = {
@@ -49,12 +52,57 @@ const levelColor = {
 
 function ExecutionDetail() {
   const { id } = Route.useParams();
-  const ex = executions.find((e) => e.id === id) ?? executions[0];
+  const queryClient = useQueryClient();
+  const detailQuery = useQuery({
+    queryKey: ["execution", id],
+    queryFn: () => api.executions.details(id),
+    refetchInterval: 2500,
+  });
+
+  const controlMutation = useMutation({
+    mutationFn: async (action: "pause" | "resume" | "stop") => {
+      if (action === "pause") return api.executions.pause(id);
+      if (action === "resume") return api.executions.resume(id);
+      return api.executions.stop(id);
+    },
+    onSuccess: (_, action) => {
+      toast.success(action === "stop" ? "Execution stopped" : `Execution ${action}d`);
+      queryClient.invalidateQueries({ queryKey: ["execution", id] });
+      queryClient.invalidateQueries({ queryKey: ["executions"] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Action failed");
+    },
+  });
+
+  const execution = detailQuery.data?.execution;
+  const nodeExecutions = detailQuery.data?.node_executions ?? [];
+
+  const status = execution ? mapBackendStatus(execution.status) : ("queued" as ExecStatus);
+  const workflowName = execution?.workflowId ?? execution?.workflow_id ?? "Workflow";
+  const startedAt =
+    execution?.startedAt ??
+    execution?.started_at ??
+    execution?.createdAt ??
+    execution?.created_at ??
+    "—";
+  const retries = execution?.retryCount ?? execution?.retry_count ?? 0;
+
+  const timeline =
+    nodeExecutions.length > 0
+      ? nodeExecutions.map((node) => ({
+          id: node.nodeId ?? node.node_id ?? node.id,
+          title: node.nodeId ?? node.node_id ?? "Node",
+          status: mapBackendStatus(node.status),
+          t: node.startedAt ?? node.started_at ?? "—",
+          dur: node.endedAt || node.ended_at ? "done" : "—",
+        }))
+      : fallbackTimeline;
 
   return (
     <AppShell
-      title={ex.workflowName}
-      subtitle={`execution ${ex.id} · ${ex.startedAt}`}
+      title={workflowName}
+      subtitle={`execution ${id}`}
       action={
         <div className="flex items-center gap-2">
           <Button variant="glass" size="sm" asChild>
@@ -63,15 +111,30 @@ function ExecutionDetail() {
               All executions
             </Link>
           </Button>
-          <Button variant="glass" size="sm">
+          <Button
+            variant="glass"
+            size="sm"
+            onClick={() => controlMutation.mutate("pause")}
+            disabled={controlMutation.isPending}
+          >
             <Pause className="h-3.5 w-3.5" />
             Pause
           </Button>
-          <Button variant="hero" size="sm">
+          <Button
+            variant="hero"
+            size="sm"
+            onClick={() => controlMutation.mutate("resume")}
+            disabled={controlMutation.isPending}
+          >
             <Play className="h-3.5 w-3.5" />
             Resume
           </Button>
-          <Button variant="destructive" size="sm">
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => controlMutation.mutate("stop")}
+            disabled={controlMutation.isPending}
+          >
             <Square className="h-3.5 w-3.5" />
             Kill
           </Button>
@@ -79,29 +142,41 @@ function ExecutionDetail() {
       }
     >
       <div className="mx-auto grid max-w-[1500px] grid-cols-12 gap-4 p-4 md:p-6">
-        {/* Metadata strip */}
+        {detailQuery.isError && (
+          <div className="col-span-12 rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
+            {detailQuery.error instanceof Error
+              ? detailQuery.error.message
+              : "Failed to load execution"}
+          </div>
+        )}
+        {detailQuery.isLoading && (
+          <div className="col-span-12 rounded-xl glass p-5 text-sm text-muted-foreground">
+            Loading execution...
+          </div>
+        )}
+
         <div className="col-span-12 grid grid-cols-2 gap-3 md:grid-cols-5">
           {[
-            { icon: Zap, label: "Status", value: <StatusBadge status={ex.status} /> },
+            { icon: Zap, label: "Status", value: <StatusBadge status={status} /> },
             {
               icon: Clock,
               label: "Duration",
-              value: <span className="font-mono text-sm">{ex.duration}</span>,
+              value: <span className="font-mono text-sm">Live</span>,
             },
             {
               icon: Clock,
               label: "Started",
-              value: <span className="text-sm">{ex.startedAt}</span>,
+              value: <span className="text-sm">{startedAt}</span>,
             },
             {
               icon: Repeat,
               label: "Retries",
-              value: <span className="font-mono text-sm">{ex.retries}</span>,
+              value: <span className="font-mono text-sm">{retries}</span>,
             },
             {
               icon: Hash,
               label: "Queue lat.",
-              value: <span className="font-mono text-sm">182ms</span>,
+              value: <span className="font-mono text-sm">—</span>,
             },
           ].map((s, i) => (
             <div key={i} className="rounded-xl glass p-3">
@@ -114,7 +189,6 @@ function ExecutionDetail() {
           ))}
         </div>
 
-        {/* Timeline + node detail */}
         <div className="col-span-12 lg:col-span-5 rounded-xl glass">
           <div className="border-b border-border p-4">
             <p className="text-sm font-semibold">Execution timeline</p>
@@ -131,6 +205,8 @@ function ExecutionDetail() {
                     n.status === "running" && "bg-info animate-pulse-glow",
                     n.status === "queued" && "bg-muted",
                     n.status === "failed" && "bg-destructive",
+                    n.status === "paused" && "bg-warning",
+                    n.status === "killed" && "bg-muted-foreground",
                   )}
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-background/80" />
@@ -156,10 +232,8 @@ function ExecutionDetail() {
         <div className="col-span-12 lg:col-span-7 rounded-xl glass">
           <div className="flex items-center justify-between border-b border-border p-4">
             <div>
-              <p className="text-sm font-semibold">Node detail · http_2</p>
-              <p className="text-xs text-muted-foreground">
-                POST snowflake/ingest · attempt 1 of 3
-              </p>
+              <p className="text-sm font-semibold">Node detail</p>
+              <p className="text-xs text-muted-foreground">Node execution payload and headers</p>
             </div>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </div>
@@ -169,33 +243,26 @@ function ExecutionDetail() {
                 Input payload
               </p>
               <pre className="mt-2 overflow-auto font-mono text-[11px] leading-relaxed text-muted-foreground scrollbar-thin">{`{
-  "id": "ch_3Q1xa2",
-  "amount": 4200,
-  "currency": "usd",
-  "customer": "cus_NfQ"
+  "executionId": "${id}"
 }`}</pre>
             </div>
             <div className="rounded-lg border border-border p-3">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Headers</p>
               <pre className="mt-2 overflow-auto font-mono text-[11px] leading-relaxed text-muted-foreground scrollbar-thin">{`{
   "Authorization": "Bearer ••••",
-  "Content-Type": "application/json",
-  "X-Idem-Key": "ex_8f2a-http_2"
+  "Content-Type": "application/json"
 }`}</pre>
             </div>
           </div>
         </div>
 
-        {/* Live logs */}
         <div className="col-span-12 rounded-xl border border-border bg-[oklch(0.13_0.02_270)] overflow-hidden">
           <div className="flex items-center justify-between border-b border-border bg-white/[0.02] px-4 py-2.5">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-destructive/80" />
               <span className="h-2.5 w-2.5 rounded-full bg-warning/80" />
               <span className="h-2.5 w-2.5 rounded-full bg-success/80" />
-              <span className="ml-2 font-mono text-xs text-muted-foreground">
-                flow://logs/{ex.id}
-              </span>
+              <span className="ml-2 font-mono text-xs text-muted-foreground">flow://logs/{id}</span>
             </div>
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">

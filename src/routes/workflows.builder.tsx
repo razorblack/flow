@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import ReactFlow, {
   Background,
@@ -35,6 +35,8 @@ import {
   X,
 } from "lucide-react";
 import { StatusBadge } from "@/components/flow/StatusBadge";
+import { api } from "@/lib/api";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/workflows/builder")({
   head: () => ({
@@ -187,11 +189,15 @@ const palette = [
 ];
 
 function Builder() {
+  const router = useRouter();
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNodeData>(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selected, setSelected] = useState<Node<FlowNodeData> | null>(initialNodes[3]);
   const [running, setRunning] = useState(true);
   const [paused, setPaused] = useState(false);
+  const [workflowId, setWorkflowId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [executing, setExecuting] = useState(false);
 
   const onConnect = useCallback(
     (c: Connection) =>
@@ -229,6 +235,79 @@ function Builder() {
 
   const jsonPreview = useMemo(() => JSON.stringify(selected?.data ?? {}, null, 2), [selected]);
 
+  const buildDag = useCallback(() => {
+    const dagNodes = nodes.map((node) => {
+      const type =
+        node.data.kind === "webhook"
+          ? "trigger:webhook"
+          : node.data.kind === "cron"
+            ? "trigger:cron"
+            : node.data.kind;
+      const config: Record<string, unknown> = {};
+      if (node.data.kind === "condition" && node.data.subtitle) {
+        config.expression = node.data.subtitle;
+      }
+      if (node.data.kind === "http" && node.data.subtitle) {
+        config.url = node.data.subtitle;
+        config.method = "GET";
+      }
+      if (node.data.kind === "notify" && node.data.subtitle) {
+        config.email = node.data.subtitle;
+      }
+
+      return { id: node.id, type, config };
+    });
+
+    const dagEdges = edges.map((edge) => ({
+      from: edge.source,
+      to: edge.target,
+      condition: "true",
+    }));
+
+    return { nodes: dagNodes, edges: dagEdges };
+  }, [nodes, edges]);
+
+  const saveWorkflow = useCallback(async () => {
+    setSaving(true);
+    try {
+      const payload = {
+        name: "Workflow from Builder",
+        description: "Created from FLOW visual builder",
+        dag: buildDag(),
+        enabled: true,
+      };
+      const saved = workflowId
+        ? await api.workflows.update(workflowId, payload)
+        : await api.workflows.create(payload);
+      setWorkflowId(saved.id);
+      toast.success("Workflow saved");
+      return saved.id;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save workflow");
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  }, [buildDag, workflowId]);
+
+  const executeWorkflow = useCallback(async () => {
+    setExecuting(true);
+    try {
+      let id = workflowId;
+      if (!id) {
+        id = await saveWorkflow();
+      }
+      if (!id) return;
+      const execution = await api.executions.create(id);
+      toast.success("Execution started");
+      router.navigate({ to: "/executions/$id", params: { id: execution.id } });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to execute workflow");
+    } finally {
+      setExecuting(false);
+    }
+  }, [workflowId, saveWorkflow, router]);
+
   return (
     <AppShell
       title="Stripe Payment Sync"
@@ -236,11 +315,11 @@ function Builder() {
       action={
         <div className="flex items-center gap-2">
           <StatusBadge status={status} />
-          <Button variant="glass" size="sm">
+          <Button variant="glass" size="sm" onClick={saveWorkflow} disabled={saving}>
             <Save className="h-3.5 w-3.5" />
-            Save
+            {saving ? "Saving..." : "Save"}
           </Button>
-          <Button variant="glass" size="sm">
+          <Button variant="glass" size="sm" onClick={saveWorkflow} disabled={saving}>
             <Upload className="h-3.5 w-3.5" />
             Publish
           </Button>
@@ -248,13 +327,15 @@ function Builder() {
             <Button
               variant="hero"
               size="sm"
-              onClick={() => {
+              onClick={async () => {
                 setRunning(true);
                 setPaused(false);
+                await executeWorkflow();
               }}
+              disabled={executing}
             >
               <Play className="h-3.5 w-3.5" />
-              Execute
+              {executing ? "Executing..." : "Execute"}
             </Button>
           ) : paused ? (
             <Button variant="hero" size="sm" onClick={() => setPaused(false)}>

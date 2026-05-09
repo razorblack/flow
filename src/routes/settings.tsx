@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/flow/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Copy, KeyRound, Eye } from "lucide-react";
+import { api } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -37,23 +41,120 @@ function Section({
 }
 
 function Settings() {
+  const queryClient = useQueryClient();
+  const meQuery = useQuery({
+    queryKey: ["me"],
+    queryFn: api.users.me,
+  });
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+
+  useEffect(() => {
+    if (meQuery.data) {
+      setFirstName(meQuery.data.first_name ?? "");
+      setLastName(meQuery.data.last_name ?? "");
+      setEmail(meQuery.data.email ?? "");
+    }
+  }, [meQuery.data]);
+
+  const updateMutation = useMutation({
+    mutationFn: () => api.users.update({ firstName, lastName }),
+    onSuccess: () => {
+      toast.success("Profile updated");
+      queryClient.invalidateQueries({ queryKey: ["me"] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to update profile");
+    },
+  });
+
+  const passwordMutation = useMutation({
+    mutationFn: () => api.users.changePassword({ currentPassword, newPassword }),
+    onSuccess: () => {
+      toast.success("Password updated");
+      setCurrentPassword("");
+      setNewPassword("");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to change password");
+    },
+  });
+
   return (
     <AppShell title="Settings" subtitle="Workspace · acme">
       <div className="mx-auto max-w-[1100px] space-y-10 p-4 md:p-6">
+        {meQuery.isError && (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+            {meQuery.error instanceof Error ? meQuery.error.message : "Failed to load profile"}
+          </div>
+        )}
         <Section title="Profile" desc="Your account information and display preferences.">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-xs">Name</Label>
-              <Input defaultValue="Alex Kim" className="glass border-border" />
+              <Label className="text-xs">First name</Label>
+              <Input
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className="glass border-border"
+              />
             </div>
             <div className="space-y-2">
+              <Label className="text-xs">Last name</Label>
+              <Input
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className="glass border-border"
+              />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
               <Label className="text-xs">Email</Label>
-              <Input defaultValue="alex@acme.dev" className="glass border-border" />
+              <Input value={email} disabled className="glass border-border" />
             </div>
           </div>
           <div className="flex justify-end">
-            <Button variant="hero" size="sm">
+            <Button
+              variant="hero"
+              size="sm"
+              onClick={() => updateMutation.mutate()}
+              disabled={updateMutation.isPending}
+            >
               Save changes
+            </Button>
+          </div>
+        </Section>
+
+        <Section title="Password" desc="Update your account password.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label className="text-xs">Current password</Label>
+              <Input
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="glass border-border"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">New password</Label>
+              <Input
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="glass border-border"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <Button
+              variant="glass"
+              size="sm"
+              onClick={() => passwordMutation.mutate()}
+              disabled={passwordMutation.isPending}
+            >
+              Update password
             </Button>
           </div>
         </Section>

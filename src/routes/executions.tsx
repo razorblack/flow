@@ -1,9 +1,10 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AppShell } from "@/components/flow/AppShell";
 import { StatusBadge } from "@/components/flow/StatusBadge";
-import { executions } from "@/lib/flow/data";
 import { Search, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 
 export const Route = createFileRoute("/executions")({
   head: () => ({
@@ -17,7 +18,15 @@ export const Route = createFileRoute("/executions")({
 
 function ExecutionsLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const executionsQuery = useQuery({
+    queryKey: ["executions"],
+    queryFn: async () => {
+      const records = await api.executions.listForCurrentUser();
+      return records.map(api.ui.toExecutionRow);
+    },
+  });
   if (path !== "/executions") return <Outlet />;
+  const executions = executionsQuery.data ?? [];
   return (
     <AppShell title="Executions" subtitle="Live observability across workers">
       <div className="mx-auto max-w-[1400px] space-y-5 p-4 md:p-6">
@@ -34,6 +43,19 @@ function ExecutionsLayout() {
             Status
           </button>
         </div>
+
+        {executionsQuery.isLoading && (
+          <div className="rounded-xl glass p-5 text-sm text-muted-foreground">
+            Loading executions…
+          </div>
+        )}
+        {executionsQuery.isError && (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
+            {executionsQuery.error instanceof Error
+              ? executionsQuery.error.message
+              : "Failed to load executions"}
+          </div>
+        )}
 
         <div className="rounded-xl glass overflow-hidden">
           <div className="grid grid-cols-12 gap-3 border-b border-border bg-white/[0.02] px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">

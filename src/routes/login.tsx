@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sparkles, Github } from "lucide-react";
 import { motion } from "framer-motion";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { api, setAuthSession } from "@/lib/api";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -43,6 +47,27 @@ function NodePreview({
 }
 
 function Login() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const data = await api.auth.login({ email, password });
+      setAuthSession(data.access_token, data.refresh_token);
+      toast.success("Signed in successfully");
+      router.navigate({ to: "/" });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Login failed";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       {/* Left: branding */}
@@ -135,22 +160,36 @@ function Login() {
             or
             <span className="h-px flex-1 bg-border" />
           </div>
-          <div className="space-y-3">
+          <form className="space-y-3" onSubmit={onSubmit}>
             <div className="space-y-1.5">
               <Label className="text-xs">Email</Label>
-              <Input type="email" placeholder="you@company.com" className="glass border-border" />
+              <Input
+                type="email"
+                placeholder="you@company.com"
+                className="glass border-border"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label className="text-xs">Password</Label>
                 <a className="text-[11px] text-muted-foreground hover:text-foreground">Forgot?</a>
               </div>
-              <Input type="password" placeholder="••••••••" className="glass border-border" />
+              <Input
+                type="password"
+                placeholder="••••••••"
+                className="glass border-border"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
             </div>
-          </div>
-          <Button asChild variant="hero" className="w-full">
-            <Link to="/">Sign in</Link>
-          </Button>
+            <Button type="submit" variant="hero" className="w-full" disabled={loading}>
+              {loading ? "Signing in..." : "Sign in"}
+            </Button>
+          </form>
           <p className="text-center text-xs text-muted-foreground">
             New here?{" "}
             <Link to="/signup" className="text-foreground hover:underline">
