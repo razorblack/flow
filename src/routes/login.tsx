@@ -153,7 +153,7 @@ function Login() {
           </Button>
           <p className="text-center text-xs text-muted-foreground">
             New here?{" "}
-            <Link to="/login" className="text-foreground hover:underline">
+            <Link to="/signup" className="text-foreground hover:underline">
               Create an account
             </Link>
           </p>

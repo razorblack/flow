@@ -36,7 +36,7 @@ function NodePreview({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.5 }}
       style={{ left: x, top: y }}
-      className="absolute w-44 rounded-lg border border-border bg-[oklch(0.22_0.035_270)] p-2.5 shadow-[var(--shadow-elegant)]"
+      className="absolute w-44 rounded-lg border border-border bg-[oklch(0.22_0.035_270)] p-2.5 shadow-(--shadow-elegant)"
     >
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{kind}</p>
       <p className="text-sm font-semibold">{label}</p>
@@ -69,7 +69,7 @@ function Signup() {
       const body = await res.json();
       if (!res.ok) throw new Error(body?.message || "Signup failed");
       toast.success("Account created — please sign in");
-      router.navigate("/login");
+      router.navigate({ to: "/login" });
     } catch (err: any) {
       toast.error(err.message || "Signup failed");
     } finally {
@@ -86,7 +86,7 @@ function Signup() {
         />
         <div className="relative z-10 flex h-full flex-col p-10">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md [background:var(--gradient-primary)] shadow-[var(--shadow-glow)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md [background:var(--gradient-primary)] shadow-(--shadow-glow)">
               <Sparkles className="h-4 w-4 text-primary-foreground" />
             </div>
             <span className="text-base font-semibold tracking-tight">FLOW</span>
