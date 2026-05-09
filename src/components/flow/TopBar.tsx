@@ -2,7 +2,15 @@ import { Search, Command, Bell, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 
-export function TopBar({ title, subtitle, action }: { title?: string; subtitle?: string; action?: React.ReactNode }) {
+export function TopBar({
+  title,
+  subtitle,
+  action,
+}: {
+  title?: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+}) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-background/70 px-4 backdrop-blur-xl md:px-6">
       <div className="min-w-0 flex-1">
@@ -16,10 +24,15 @@ export function TopBar({ title, subtitle, action }: { title?: string; subtitle?:
           <Command className="h-3 w-3" />K
         </kbd>
       </div>
-      <Button variant="ghost" size="icon" className="text-muted-foreground"><Bell className="h-4 w-4" /></Button>
+      <Button variant="ghost" size="icon" className="text-muted-foreground">
+        <Bell className="h-4 w-4" />
+      </Button>
       {action ?? (
         <Button asChild variant="hero" size="sm">
-          <Link to="/workflows/builder"><Plus className="h-4 w-4" />New workflow</Link>
+          <Link to="/workflows/builder">
+            <Plus className="h-4 w-4" />
+            New workflow
+          </Link>
         </Button>
       )}
     </header>

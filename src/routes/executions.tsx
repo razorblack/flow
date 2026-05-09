@@ -24,10 +24,14 @@ function ExecutionsLayout() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[240px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search by id, workflow…" className="pl-9 glass border-border h-10" />
+            <Input
+              placeholder="Search by id, workflow…"
+              className="pl-9 glass border-border h-10"
+            />
           </div>
           <button className="inline-flex items-center gap-2 rounded-md glass px-3 py-2 text-sm text-muted-foreground hover:text-foreground">
-            <Filter className="h-4 w-4" />Status
+            <Filter className="h-4 w-4" />
+            Status
           </button>
         </div>
 
@@ -42,17 +46,29 @@ function ExecutionsLayout() {
           </div>
           <div className="divide-y divide-border">
             {executions.map((e) => (
-              <Link key={e.id} to="/executions/$id" params={{ id: e.id }}
-                className="grid grid-cols-12 items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-white/[0.03]">
+              <Link
+                key={e.id}
+                to="/executions/$id"
+                params={{ id: e.id }}
+                className="grid grid-cols-12 items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-white/[0.03]"
+              >
                 <div className="col-span-4 min-w-0">
                   <p className="truncate font-medium">{e.workflowName}</p>
                   <p className="font-mono text-xs text-muted-foreground">{e.id}</p>
                 </div>
-                <div className="col-span-2"><StatusBadge status={e.status} /></div>
-                <div className="col-span-2 text-xs text-muted-foreground capitalize">{e.trigger}</div>
+                <div className="col-span-2">
+                  <StatusBadge status={e.status} />
+                </div>
+                <div className="col-span-2 text-xs text-muted-foreground capitalize">
+                  {e.trigger}
+                </div>
                 <div className="col-span-2 text-xs text-muted-foreground">{e.startedAt}</div>
-                <div className="col-span-1 text-right text-xs tabular-nums text-muted-foreground">{e.duration}</div>
-                <div className="col-span-1 text-right text-xs text-muted-foreground">{e.retries}</div>
+                <div className="col-span-1 text-right text-xs tabular-nums text-muted-foreground">
+                  {e.duration}
+                </div>
+                <div className="col-span-1 text-right text-xs text-muted-foreground">
+                  {e.retries}
+                </div>
               </Link>
             ))}
           </div>

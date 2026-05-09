@@ -16,7 +16,15 @@ export const Route = createFileRoute("/settings")({
   component: Settings,
 });
 
-function Section({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
+function Section({
+  title,
+  desc,
+  children,
+}: {
+  title: string;
+  desc: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="grid gap-6 lg:grid-cols-3">
       <div>
@@ -34,37 +42,66 @@ function Settings() {
       <div className="mx-auto max-w-[1100px] space-y-10 p-4 md:p-6">
         <Section title="Profile" desc="Your account information and display preferences.">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2"><Label className="text-xs">Name</Label><Input defaultValue="Alex Kim" className="glass border-border" /></div>
-            <div className="space-y-2"><Label className="text-xs">Email</Label><Input defaultValue="alex@acme.dev" className="glass border-border" /></div>
+            <div className="space-y-2">
+              <Label className="text-xs">Name</Label>
+              <Input defaultValue="Alex Kim" className="glass border-border" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Email</Label>
+              <Input defaultValue="alex@acme.dev" className="glass border-border" />
+            </div>
           </div>
-          <div className="flex justify-end"><Button variant="hero" size="sm">Save changes</Button></div>
+          <div className="flex justify-end">
+            <Button variant="hero" size="sm">
+              Save changes
+            </Button>
+          </div>
         </Section>
 
         <Section title="API keys" desc="Programmatic access to the FLOW orchestration API.">
           {[
             { name: "production", key: "fl_live_••••••••••••••••XJ2k" },
-            { name: "ci-runner",  key: "fl_live_••••••••••••••••aP9m" },
+            { name: "ci-runner", key: "fl_live_••••••••••••••••aP9m" },
           ].map((k) => (
-            <div key={k.name} className="flex items-center gap-3 rounded-lg border border-border bg-white/[0.02] p-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary"><KeyRound className="h-4 w-4" /></div>
+            <div
+              key={k.name}
+              className="flex items-center gap-3 rounded-lg border border-border bg-white/[0.02] p-3"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <KeyRound className="h-4 w-4" />
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{k.name}</p>
                 <p className="truncate font-mono text-xs text-muted-foreground">{k.key}</p>
               </div>
-              <Button variant="ghost" size="icon"><Eye className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon"><Copy className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="icon">
+                <Eye className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon">
+                <Copy className="h-4 w-4" />
+              </Button>
             </div>
           ))}
-          <div className="flex justify-end"><Button variant="glass" size="sm">Generate new key</Button></div>
+          <div className="flex justify-end">
+            <Button variant="glass" size="sm">
+              Generate new key
+            </Button>
+          </div>
         </Section>
 
         <Section title="Webhook secret" desc="Used to verify inbound trigger payloads.">
           <div className="flex items-center gap-3 rounded-lg border border-border bg-white/[0.02] p-3">
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-xs text-muted-foreground">whsec_••••••••••••••••••••••••gT</p>
+              <p className="font-mono text-xs text-muted-foreground">
+                whsec_••••••••••••••••••••••••gT
+              </p>
             </div>
-            <Button variant="ghost" size="icon"><Copy className="h-4 w-4" /></Button>
-            <Button variant="glass" size="sm">Rotate</Button>
+            <Button variant="ghost" size="icon">
+              <Copy className="h-4 w-4" />
+            </Button>
+            <Button variant="glass" size="sm">
+              Rotate
+            </Button>
           </div>
         </Section>
 
@@ -72,7 +109,9 @@ function Settings() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium">Dark theme</p>
-              <p className="text-xs text-muted-foreground">FLOW is optimized for low-light environments.</p>
+              <p className="text-xs text-muted-foreground">
+                FLOW is optimized for low-light environments.
+              </p>
             </div>
             <Switch defaultChecked />
           </div>
