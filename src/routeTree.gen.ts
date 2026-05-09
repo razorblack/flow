@@ -9,38 +9,146 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WorkflowsRouteImport } from './routes/workflows'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ExecutionsRouteImport } from './routes/executions'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WorkflowsBuilderRouteImport } from './routes/workflows.builder'
+import { Route as ExecutionsIdRouteImport } from './routes/executions.$id'
 
+const WorkflowsRoute = WorkflowsRouteImport.update({
+  id: '/workflows',
+  path: '/workflows',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExecutionsRoute = ExecutionsRouteImport.update({
+  id: '/executions',
+  path: '/executions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkflowsBuilderRoute = WorkflowsBuilderRouteImport.update({
+  id: '/builder',
+  path: '/builder',
+  getParentRoute: () => WorkflowsRoute,
+} as any)
+const ExecutionsIdRoute = ExecutionsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ExecutionsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/executions': typeof ExecutionsRouteWithChildren
+  '/login': typeof LoginRoute
+  '/settings': typeof SettingsRoute
+  '/workflows': typeof WorkflowsRouteWithChildren
+  '/executions/$id': typeof ExecutionsIdRoute
+  '/workflows/builder': typeof WorkflowsBuilderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/executions': typeof ExecutionsRouteWithChildren
+  '/login': typeof LoginRoute
+  '/settings': typeof SettingsRoute
+  '/workflows': typeof WorkflowsRouteWithChildren
+  '/executions/$id': typeof ExecutionsIdRoute
+  '/workflows/builder': typeof WorkflowsBuilderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/executions': typeof ExecutionsRouteWithChildren
+  '/login': typeof LoginRoute
+  '/settings': typeof SettingsRoute
+  '/workflows': typeof WorkflowsRouteWithChildren
+  '/executions/$id': typeof ExecutionsIdRoute
+  '/workflows/builder': typeof WorkflowsBuilderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/executions'
+    | '/login'
+    | '/settings'
+    | '/workflows'
+    | '/executions/$id'
+    | '/workflows/builder'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/executions'
+    | '/login'
+    | '/settings'
+    | '/workflows'
+    | '/executions/$id'
+    | '/workflows/builder'
+  id:
+    | '__root__'
+    | '/'
+    | '/executions'
+    | '/login'
+    | '/settings'
+    | '/workflows'
+    | '/executions/$id'
+    | '/workflows/builder'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ExecutionsRoute: typeof ExecutionsRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  SettingsRoute: typeof SettingsRoute
+  WorkflowsRoute: typeof WorkflowsRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/workflows': {
+      id: '/workflows'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof WorkflowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/executions': {
+      id: '/executions'
+      path: '/executions'
+      fullPath: '/executions'
+      preLoaderRoute: typeof ExecutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,22 +156,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workflows/builder': {
+      id: '/workflows/builder'
+      path: '/builder'
+      fullPath: '/workflows/builder'
+      preLoaderRoute: typeof WorkflowsBuilderRouteImport
+      parentRoute: typeof WorkflowsRoute
+    }
+    '/executions/$id': {
+      id: '/executions/$id'
+      path: '/$id'
+      fullPath: '/executions/$id'
+      preLoaderRoute: typeof ExecutionsIdRouteImport
+      parentRoute: typeof ExecutionsRoute
+    }
   }
 }
 
+interface ExecutionsRouteChildren {
+  ExecutionsIdRoute: typeof ExecutionsIdRoute
+}
+
+const ExecutionsRouteChildren: ExecutionsRouteChildren = {
+  ExecutionsIdRoute: ExecutionsIdRoute,
+}
+
+const ExecutionsRouteWithChildren = ExecutionsRoute._addFileChildren(
+  ExecutionsRouteChildren,
+)
+
+interface WorkflowsRouteChildren {
+  WorkflowsBuilderRoute: typeof WorkflowsBuilderRoute
+}
+
+const WorkflowsRouteChildren: WorkflowsRouteChildren = {
+  WorkflowsBuilderRoute: WorkflowsBuilderRoute,
+}
+
+const WorkflowsRouteWithChildren = WorkflowsRoute._addFileChildren(
+  WorkflowsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ExecutionsRoute: ExecutionsRouteWithChildren,
+  LoginRoute: LoginRoute,
+  SettingsRoute: SettingsRoute,
+  WorkflowsRoute: WorkflowsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
