@@ -10,12 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WorkflowsRouteImport } from './routes/workflows'
+import { Route as ExecutionsRouteImport } from './routes/executions'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WorkflowsBuilderRouteImport } from './routes/workflows.builder'
+import { Route as ExecutionsIdRouteImport } from './routes/executions.$id'
 
 const WorkflowsRoute = WorkflowsRouteImport.update({
   id: '/workflows',
   path: '/workflows',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExecutionsRoute = ExecutionsRouteImport.update({
+  id: '/executions',
+  path: '/executions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -28,33 +35,61 @@ const WorkflowsBuilderRoute = WorkflowsBuilderRouteImport.update({
   path: '/builder',
   getParentRoute: () => WorkflowsRoute,
 } as any)
+const ExecutionsIdRoute = ExecutionsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ExecutionsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/executions': typeof ExecutionsRouteWithChildren
   '/workflows': typeof WorkflowsRouteWithChildren
+  '/executions/$id': typeof ExecutionsIdRoute
   '/workflows/builder': typeof WorkflowsBuilderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/executions': typeof ExecutionsRouteWithChildren
   '/workflows': typeof WorkflowsRouteWithChildren
+  '/executions/$id': typeof ExecutionsIdRoute
   '/workflows/builder': typeof WorkflowsBuilderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/executions': typeof ExecutionsRouteWithChildren
   '/workflows': typeof WorkflowsRouteWithChildren
+  '/executions/$id': typeof ExecutionsIdRoute
   '/workflows/builder': typeof WorkflowsBuilderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/workflows' | '/workflows/builder'
+  fullPaths:
+    | '/'
+    | '/executions'
+    | '/workflows'
+    | '/executions/$id'
+    | '/workflows/builder'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/workflows' | '/workflows/builder'
-  id: '__root__' | '/' | '/workflows' | '/workflows/builder'
+  to:
+    | '/'
+    | '/executions'
+    | '/workflows'
+    | '/executions/$id'
+    | '/workflows/builder'
+  id:
+    | '__root__'
+    | '/'
+    | '/executions'
+    | '/workflows'
+    | '/executions/$id'
+    | '/workflows/builder'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ExecutionsRoute: typeof ExecutionsRouteWithChildren
   WorkflowsRoute: typeof WorkflowsRouteWithChildren
 }
 
@@ -65,6 +100,13 @@ declare module '@tanstack/react-router' {
       path: '/workflows'
       fullPath: '/workflows'
       preLoaderRoute: typeof WorkflowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/executions': {
+      id: '/executions'
+      path: '/executions'
+      fullPath: '/executions'
+      preLoaderRoute: typeof ExecutionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -81,8 +123,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkflowsBuilderRouteImport
       parentRoute: typeof WorkflowsRoute
     }
+    '/executions/$id': {
+      id: '/executions/$id'
+      path: '/$id'
+      fullPath: '/executions/$id'
+      preLoaderRoute: typeof ExecutionsIdRouteImport
+      parentRoute: typeof ExecutionsRoute
+    }
   }
 }
+
+interface ExecutionsRouteChildren {
+  ExecutionsIdRoute: typeof ExecutionsIdRoute
+}
+
+const ExecutionsRouteChildren: ExecutionsRouteChildren = {
+  ExecutionsIdRoute: ExecutionsIdRoute,
+}
+
+const ExecutionsRouteWithChildren = ExecutionsRoute._addFileChildren(
+  ExecutionsRouteChildren,
+)
 
 interface WorkflowsRouteChildren {
   WorkflowsBuilderRoute: typeof WorkflowsBuilderRoute
@@ -98,6 +159,7 @@ const WorkflowsRouteWithChildren = WorkflowsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ExecutionsRoute: ExecutionsRouteWithChildren,
   WorkflowsRoute: WorkflowsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
