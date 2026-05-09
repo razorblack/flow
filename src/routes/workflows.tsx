@@ -21,8 +21,18 @@ function WorkflowsLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   if (path !== "/workflows") return <Outlet />;
   return (
-    <AppShell title="Workflows" subtitle={`${workflows.length} workflows · 6 active`}
-      action={<Button asChild variant="hero" size="sm"><Link to="/workflows/builder"><Plus className="h-4 w-4" />New workflow</Link></Button>}>
+    <AppShell
+      title="Workflows"
+      subtitle={`${workflows.length} workflows · 6 active`}
+      action={
+        <Button asChild variant="hero" size="sm">
+          <Link to="/workflows/builder">
+            <Plus className="h-4 w-4" />
+            New workflow
+          </Link>
+        </Button>
+      }
+    >
       <div className="mx-auto max-w-[1400px] space-y-5 p-4 md:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[240px]">
@@ -31,22 +41,34 @@ function WorkflowsLayout() {
           </div>
           <div className="flex items-center gap-1 rounded-md glass p-1 text-xs">
             {["All", "Running", "Paused", "Failed", "Success"].map((f, i) => (
-              <button key={f} className={
-                "rounded px-2.5 py-1.5 transition-colors " +
-                (i === 0 ? "bg-white/[0.06] text-foreground" : "text-muted-foreground hover:text-foreground")
-              }>{f}</button>
+              <button
+                key={f}
+                className={
+                  "rounded px-2.5 py-1.5 transition-colors " +
+                  (i === 0
+                    ? "bg-white/[0.06] text-foreground"
+                    : "text-muted-foreground hover:text-foreground")
+                }
+              >
+                {f}
+              </button>
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {workflows.map((w, i) => (
-            <motion.div key={w.id}
-              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: i * 0.04 }}
+            <motion.div
+              key={w.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: i * 0.04 }}
               className="group relative overflow-hidden rounded-xl glass p-5 transition-all hover:border-primary/30 hover:shadow-[var(--shadow-glow)]"
             >
-              <div className="absolute inset-x-0 -top-12 h-24 opacity-0 group-hover:opacity-60 transition-opacity"
-                   style={{ background: "var(--gradient-glow)" }} />
+              <div
+                className="absolute inset-x-0 -top-12 h-24 opacity-0 group-hover:opacity-60 transition-opacity"
+                style={{ background: "var(--gradient-glow)" }}
+              />
               <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -60,22 +82,34 @@ function WorkflowsLayout() {
                 </button>
               </div>
               <div className="relative mt-4 flex items-center gap-3 text-xs text-muted-foreground">
-                {w.trigger === "webhook"
-                  ? <span className="inline-flex items-center gap-1.5"><Webhook className="h-3.5 w-3.5 text-accent" /></span>
-                  : <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-info" /></span>}
+                {w.trigger === "webhook" ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Webhook className="h-3.5 w-3.5 text-accent" />
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 text-info" />
+                  </span>
+                )}
                 <span className="font-mono truncate">{w.triggerDetail}</span>
               </div>
               <div className="relative mt-5 grid grid-cols-3 gap-3 border-t border-border pt-4">
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Runs</p>
-                  <p className="mt-0.5 text-sm font-medium tabular-nums">{w.runs.toLocaleString()}</p>
+                  <p className="mt-0.5 text-sm font-medium tabular-nums">
+                    {w.runs.toLocaleString()}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Success</p>
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    Success
+                  </p>
                   <p className="mt-0.5 text-sm font-medium tabular-nums">{w.successRate}%</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Last run</p>
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    Last run
+                  </p>
                   <p className="mt-0.5 text-sm font-medium">{w.lastRun}</p>
                 </div>
               </div>
@@ -83,7 +117,10 @@ function WorkflowsLayout() {
                 <Button asChild size="sm" variant="glass" className="flex-1">
                   <Link to="/workflows/builder">Open builder</Link>
                 </Button>
-                <Button size="sm" variant="hero"><Play className="h-3.5 w-3.5" />Run</Button>
+                <Button size="sm" variant="hero">
+                  <Play className="h-3.5 w-3.5" />
+                  Run
+                </Button>
               </div>
             </motion.div>
           ))}

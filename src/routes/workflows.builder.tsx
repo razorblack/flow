@@ -1,8 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import ReactFlow, {
-  Background, BackgroundVariant, Controls, MiniMap, addEdge, useEdgesState, useNodesState,
-  type Connection, type Edge, type Node, MarkerType,
+  Background,
+  BackgroundVariant,
+  Controls,
+  MiniMap,
+  addEdge,
+  useEdgesState,
+  useNodesState,
+  type Connection,
+  type Edge,
+  type Node,
+  MarkerType,
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { AppShell } from "@/components/flow/AppShell";
@@ -12,7 +21,19 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { FlowNode, type FlowNodeData } from "@/components/builder/FlowNode";
-import { Webhook, Clock, Globe, GitBranch, Bell, Save, Upload, Play, Pause, Square, X } from "lucide-react";
+import {
+  Webhook,
+  Clock,
+  Globe,
+  GitBranch,
+  Bell,
+  Save,
+  Upload,
+  Play,
+  Pause,
+  Square,
+  X,
+} from "lucide-react";
 import { StatusBadge } from "@/components/flow/StatusBadge";
 
 export const Route = createFileRoute("/workflows/builder")({
@@ -28,27 +49,141 @@ export const Route = createFileRoute("/workflows/builder")({
 const nodeTypes = { flow: FlowNode };
 
 const initialNodes: Node<FlowNodeData>[] = [
-  { id: "1", type: "flow", position: { x: 40, y: 160 }, data: { kind: "webhook", title: "On Stripe Event", subtitle: "POST /hooks/stripe", status: "success" } },
-  { id: "2", type: "flow", position: { x: 340, y: 80 },  data: { kind: "http", title: "Fetch Charge", subtitle: "GET stripe.com/charges", status: "success" } },
-  { id: "3", type: "flow", position: { x: 340, y: 260 }, data: { kind: "condition", title: "Amount > $10", subtitle: "amount > 1000", status: "success" } },
-  { id: "4", type: "flow", position: { x: 660, y: 160 }, data: { kind: "http", title: "Post to Warehouse", subtitle: "POST snowflake/ingest", status: "running" } },
-  { id: "5", type: "flow", position: { x: 980, y: 160 }, data: { kind: "notify", title: "Notify #payments", subtitle: "slack channel" } },
+  {
+    id: "1",
+    type: "flow",
+    position: { x: 40, y: 160 },
+    data: {
+      kind: "webhook",
+      title: "On Stripe Event",
+      subtitle: "POST /hooks/stripe",
+      status: "success",
+    },
+  },
+  {
+    id: "2",
+    type: "flow",
+    position: { x: 340, y: 80 },
+    data: {
+      kind: "http",
+      title: "Fetch Charge",
+      subtitle: "GET stripe.com/charges",
+      status: "success",
+    },
+  },
+  {
+    id: "3",
+    type: "flow",
+    position: { x: 340, y: 260 },
+    data: {
+      kind: "condition",
+      title: "Amount > $10",
+      subtitle: "amount > 1000",
+      status: "success",
+    },
+  },
+  {
+    id: "4",
+    type: "flow",
+    position: { x: 660, y: 160 },
+    data: {
+      kind: "http",
+      title: "Post to Warehouse",
+      subtitle: "POST snowflake/ingest",
+      status: "running",
+    },
+  },
+  {
+    id: "5",
+    type: "flow",
+    position: { x: 980, y: 160 },
+    data: { kind: "notify", title: "Notify #payments", subtitle: "slack channel" },
+  },
 ];
 
 const initialEdges: Edge[] = [
-  { id: "e1-2", source: "1", target: "2", animated: true, style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 }, markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" } },
-  { id: "e1-3", source: "1", target: "3", animated: true, style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 }, markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" } },
-  { id: "e2-4", source: "2", target: "4", animated: true, style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 }, markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" } },
-  { id: "e3-4", source: "3", target: "4", animated: true, style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 }, markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" } },
-  { id: "e4-5", source: "4", target: "5", style: { stroke: "oklch(1 0 0 / 0.18)", strokeWidth: 2, strokeDasharray: "6 6" }, markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(1 0 0 / 0.4)" } },
+  {
+    id: "e1-2",
+    source: "1",
+    target: "2",
+    animated: true,
+    style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 },
+    markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" },
+  },
+  {
+    id: "e1-3",
+    source: "1",
+    target: "3",
+    animated: true,
+    style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 },
+    markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" },
+  },
+  {
+    id: "e2-4",
+    source: "2",
+    target: "4",
+    animated: true,
+    style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 },
+    markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" },
+  },
+  {
+    id: "e3-4",
+    source: "3",
+    target: "4",
+    animated: true,
+    style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 },
+    markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" },
+  },
+  {
+    id: "e4-5",
+    source: "4",
+    target: "5",
+    style: { stroke: "oklch(1 0 0 / 0.18)", strokeWidth: 2, strokeDasharray: "6 6" },
+    markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(1 0 0 / 0.4)" },
+  },
 ];
 
 const palette = [
-  { kind: "webhook" as const,   label: "Webhook Trigger", icon: Webhook,   color: "text-accent",   bg: "bg-accent/10",   ring: "ring-accent/30" },
-  { kind: "cron" as const,      label: "Cron Trigger",    icon: Clock,     color: "text-info",     bg: "bg-info/10",     ring: "ring-info/30" },
-  { kind: "http" as const,      label: "HTTP Request",    icon: Globe,     color: "text-primary",  bg: "bg-primary/10",  ring: "ring-primary/30" },
-  { kind: "condition" as const, label: "Condition",       icon: GitBranch, color: "text-warning",  bg: "bg-warning/10",  ring: "ring-warning/30" },
-  { kind: "notify" as const,    label: "Notification",    icon: Bell,      color: "text-success",  bg: "bg-success/10",  ring: "ring-success/30" },
+  {
+    kind: "webhook" as const,
+    label: "Webhook Trigger",
+    icon: Webhook,
+    color: "text-accent",
+    bg: "bg-accent/10",
+    ring: "ring-accent/30",
+  },
+  {
+    kind: "cron" as const,
+    label: "Cron Trigger",
+    icon: Clock,
+    color: "text-info",
+    bg: "bg-info/10",
+    ring: "ring-info/30",
+  },
+  {
+    kind: "http" as const,
+    label: "HTTP Request",
+    icon: Globe,
+    color: "text-primary",
+    bg: "bg-primary/10",
+    ring: "ring-primary/30",
+  },
+  {
+    kind: "condition" as const,
+    label: "Condition",
+    icon: GitBranch,
+    color: "text-warning",
+    bg: "bg-warning/10",
+    ring: "ring-warning/30",
+  },
+  {
+    kind: "notify" as const,
+    label: "Notification",
+    icon: Bell,
+    color: "text-success",
+    bg: "bg-success/10",
+    ring: "ring-success/30",
+  },
 ];
 
 function Builder() {
@@ -58,21 +193,39 @@ function Builder() {
   const [running, setRunning] = useState(true);
   const [paused, setPaused] = useState(false);
 
-  const onConnect = useCallback((c: Connection) => setEdges((eds) => addEdge({
-    ...c, animated: true, style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 },
-    markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" },
-  }, eds)), [setEdges]);
+  const onConnect = useCallback(
+    (c: Connection) =>
+      setEdges((eds) =>
+        addEdge(
+          {
+            ...c,
+            animated: true,
+            style: { stroke: "oklch(0.7 0.18 265)", strokeWidth: 2 },
+            markerEnd: { type: MarkerType.ArrowClosed, color: "oklch(0.7 0.18 265)" },
+          },
+          eds,
+        ),
+      ),
+    [setEdges],
+  );
 
   const addNode = (kind: FlowNodeData["kind"], label: string) => {
     const id = `${Date.now()}`;
-    setNodes((nds) => nds.concat({
-      id, type: "flow",
-      position: { x: 200 + Math.random() * 400, y: 100 + Math.random() * 300 },
-      data: { kind, title: label, subtitle: "Configure me" },
-    }));
+    setNodes((nds) =>
+      nds.concat({
+        id,
+        type: "flow",
+        position: { x: 200 + Math.random() * 400, y: 100 + Math.random() * 300 },
+        data: { kind, title: label, subtitle: "Configure me" },
+      }),
+    );
   };
 
-  const status: "running" | "paused" | "killed" | "success" = paused ? "paused" : running ? "running" : "killed";
+  const status: "running" | "paused" | "killed" | "success" = paused
+    ? "paused"
+    : running
+      ? "running"
+      : "killed";
 
   const jsonPreview = useMemo(() => JSON.stringify(selected?.data ?? {}, null, 2), [selected]);
 
@@ -83,23 +236,47 @@ function Builder() {
       action={
         <div className="flex items-center gap-2">
           <StatusBadge status={status} />
-          <Button variant="glass" size="sm"><Save className="h-3.5 w-3.5" />Save</Button>
-          <Button variant="glass" size="sm"><Upload className="h-3.5 w-3.5" />Publish</Button>
+          <Button variant="glass" size="sm">
+            <Save className="h-3.5 w-3.5" />
+            Save
+          </Button>
+          <Button variant="glass" size="sm">
+            <Upload className="h-3.5 w-3.5" />
+            Publish
+          </Button>
           {!running ? (
-            <Button variant="hero" size="sm" onClick={() => { setRunning(true); setPaused(false); }}>
-              <Play className="h-3.5 w-3.5" />Execute
+            <Button
+              variant="hero"
+              size="sm"
+              onClick={() => {
+                setRunning(true);
+                setPaused(false);
+              }}
+            >
+              <Play className="h-3.5 w-3.5" />
+              Execute
             </Button>
           ) : paused ? (
             <Button variant="hero" size="sm" onClick={() => setPaused(false)}>
-              <Play className="h-3.5 w-3.5" />Resume
+              <Play className="h-3.5 w-3.5" />
+              Resume
             </Button>
           ) : (
             <Button variant="glass" size="sm" onClick={() => setPaused(true)}>
-              <Pause className="h-3.5 w-3.5" />Pause
+              <Pause className="h-3.5 w-3.5" />
+              Pause
             </Button>
           )}
-          <Button variant="destructive" size="sm" onClick={() => { setRunning(false); setPaused(false); }}>
-            <Square className="h-3.5 w-3.5" />Kill
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              setRunning(false);
+              setPaused(false);
+            }}
+          >
+            <Square className="h-3.5 w-3.5" />
+            Kill
           </Button>
         </div>
       }
@@ -108,20 +285,40 @@ function Builder() {
         {/* Palette */}
         <aside className="hidden md:flex w-60 shrink-0 flex-col border-r border-border bg-sidebar/60">
           <div className="border-b border-border p-4">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Nodes</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Nodes
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">Drag or click to add</p>
           </div>
           <div className="flex-1 space-y-1.5 overflow-auto p-3 scrollbar-thin">
             {palette.map((p) => (
-              <button key={p.kind} onClick={() => addNode(p.kind, p.label)}
-                className="group flex w-full items-center gap-3 rounded-lg border border-transparent p-2.5 text-left transition-all hover:border-border hover:bg-white/[0.03]">
-                <div className={"flex h-8 w-8 items-center justify-center rounded-md ring-1 ring-inset " + p.bg + " " + p.ring}>
+              <button
+                key={p.kind}
+                onClick={() => addNode(p.kind, p.label)}
+                className="group flex w-full items-center gap-3 rounded-lg border border-transparent p-2.5 text-left transition-all hover:border-border hover:bg-white/[0.03]"
+              >
+                <div
+                  className={
+                    "flex h-8 w-8 items-center justify-center rounded-md ring-1 ring-inset " +
+                    p.bg +
+                    " " +
+                    p.ring
+                  }
+                >
                   <p.icon className={"h-4 w-4 " + p.color} />
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{p.label}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {p.kind === "webhook" ? "HTTP entrypoint" : p.kind === "cron" ? "Schedule" : p.kind === "http" ? "External call" : p.kind === "condition" ? "Branch logic" : "Slack/Email"}
+                    {p.kind === "webhook"
+                      ? "HTTP entrypoint"
+                      : p.kind === "cron"
+                        ? "Schedule"
+                        : p.kind === "http"
+                          ? "External call"
+                          : p.kind === "condition"
+                            ? "Branch logic"
+                            : "Slack/Email"}
                   </p>
                 </div>
               </button>
@@ -148,13 +345,19 @@ function Builder() {
             proOptions={{ hideAttribution: true }}
             defaultEdgeOptions={{ animated: true }}
           >
-            <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="oklch(1 0 0 / 0.08)" />
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={24}
+              size={1}
+              color="oklch(1 0 0 / 0.08)"
+            />
             <Controls className="!rounded-lg !border !border-border !bg-[oklch(0.22_0.035_270)] !shadow-[var(--shadow-elegant)] [&_button]:!border-border [&_button]:!bg-transparent [&_button]:!text-foreground [&_button:hover]:!bg-white/[0.05] [&_svg]:!fill-current" />
             <MiniMap
               className="!rounded-lg !border !border-border !bg-[oklch(0.22_0.035_270)]"
               maskColor="oklch(0.16 0.025 270 / 0.7)"
               nodeColor={() => "oklch(0.7 0.18 265)"}
-              pannable zoomable
+              pannable
+              zoomable
             />
           </ReactFlow>
         </div>
@@ -167,7 +370,10 @@ function Builder() {
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Configure</p>
                 <p className="truncate text-sm font-semibold">{selected.data.title}</p>
               </div>
-              <button onClick={() => setSelected(null)} className="rounded-md p-1.5 text-muted-foreground hover:bg-white/[0.05]">
+              <button
+                onClick={() => setSelected(null)}
+                className="rounded-md p-1.5 text-muted-foreground hover:bg-white/[0.05]"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -178,11 +384,18 @@ function Builder() {
               </div>
               <div className="space-y-2">
                 <Label className="text-xs">Endpoint</Label>
-                <Input defaultValue={selected.data.subtitle ?? ""} className="glass border-border font-mono text-xs" />
+                <Input
+                  defaultValue={selected.data.subtitle ?? ""}
+                  className="glass border-border font-mono text-xs"
+                />
               </div>
               <div className="space-y-2">
                 <Label className="text-xs">Headers</Label>
-                <Textarea rows={3} defaultValue={`{\n  "Authorization": "Bearer {{secrets.STRIPE_KEY}}"\n}`} className="glass border-border font-mono text-xs" />
+                <Textarea
+                  rows={3}
+                  defaultValue={`{\n  "Authorization": "Bearer {{secrets.STRIPE_KEY}}"\n}`}
+                  className="glass border-border font-mono text-xs"
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
@@ -204,12 +417,15 @@ function Builder() {
               <div>
                 <Label className="text-xs">Preview</Label>
                 <pre className="mt-2 max-h-56 overflow-auto rounded-lg border border-border bg-[oklch(0.16_0.025_270)] p-3 font-mono text-[11px] leading-relaxed text-muted-foreground scrollbar-thin">
-{jsonPreview}
+                  {jsonPreview}
                 </pre>
               </div>
             </div>
             <div className="border-t border-border p-3">
-              <Button variant="hero" className="w-full"><Save className="h-4 w-4" />Save node</Button>
+              <Button variant="hero" className="w-full">
+                <Save className="h-4 w-4" />
+                Save node
+              </Button>
             </div>
           </aside>
         )}

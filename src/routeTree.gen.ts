@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WorkflowsRouteImport } from './routes/workflows'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ExecutionsRouteImport } from './routes/executions'
@@ -20,6 +21,11 @@ import { Route as ExecutionsIdRouteImport } from './routes/executions.$id'
 const WorkflowsRoute = WorkflowsRouteImport.update({
   id: '/workflows',
   path: '/workflows',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/executions': typeof ExecutionsRouteWithChildren
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/workflows': typeof WorkflowsRouteWithChildren
   '/executions/$id': typeof ExecutionsIdRoute
   '/workflows/builder': typeof WorkflowsBuilderRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/executions': typeof ExecutionsRouteWithChildren
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/workflows': typeof WorkflowsRouteWithChildren
   '/executions/$id': typeof ExecutionsIdRoute
   '/workflows/builder': typeof WorkflowsBuilderRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/executions': typeof ExecutionsRouteWithChildren
   '/login': typeof LoginRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/workflows': typeof WorkflowsRouteWithChildren
   '/executions/$id': typeof ExecutionsIdRoute
   '/workflows/builder': typeof WorkflowsBuilderRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/executions'
     | '/login'
     | '/settings'
+    | '/signup'
     | '/workflows'
     | '/executions/$id'
     | '/workflows/builder'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/executions'
     | '/login'
     | '/settings'
+    | '/signup'
     | '/workflows'
     | '/executions/$id'
     | '/workflows/builder'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/executions'
     | '/login'
     | '/settings'
+    | '/signup'
     | '/workflows'
     | '/executions/$id'
     | '/workflows/builder'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   ExecutionsRoute: typeof ExecutionsRouteWithChildren
   LoginRoute: typeof LoginRoute
   SettingsRoute: typeof SettingsRoute
+  SignupRoute: typeof SignupRoute
   WorkflowsRoute: typeof WorkflowsRouteWithChildren
 }
 
@@ -126,6 +139,13 @@ declare module '@tanstack/react-router' {
       path: '/workflows'
       fullPath: '/workflows'
       preLoaderRoute: typeof WorkflowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExecutionsRoute: ExecutionsRouteWithChildren,
   LoginRoute: LoginRoute,
   SettingsRoute: SettingsRoute,
+  SignupRoute: SignupRoute,
   WorkflowsRoute: WorkflowsRouteWithChildren,
 }
 export const routeTree = rootRouteImport

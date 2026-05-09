@@ -2,8 +2,16 @@ import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
 export function AppShell({
-  title, subtitle, action, children,
-}: { title?: string; subtitle?: string; action?: React.ReactNode; children: React.ReactNode }) {
+  title,
+  subtitle,
+  action,
+  children,
+}: {
+  title?: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
       <Sidebar />
