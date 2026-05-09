@@ -5,6 +5,7 @@ import { Search, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { requireAuth } from "@/lib/auth-guard";
 
 export const Route = createFileRoute("/executions")({
   head: () => ({
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/executions")({
       { name: "description", content: "Monitor live and historical workflow executions." },
     ],
   }),
+  beforeLoad: () => requireAuth(),
   component: ExecutionsLayout,
 });
 

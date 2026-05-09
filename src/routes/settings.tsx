@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Copy, KeyRound, Eye } from "lucide-react";
 import { api } from "@/lib/api";
+import { requireAuth } from "@/lib/auth-guard";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/settings")({
       { name: "description", content: "Profile, API keys, and workspace settings." },
     ],
   }),
+  beforeLoad: () => requireAuth(),
   component: Settings,
 });
 

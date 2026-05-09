@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { StatusBadge } from "@/components/flow/StatusBadge";
 import { api } from "@/lib/api";
+import { requireAuth } from "@/lib/auth-guard";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/workflows/builder")({
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/workflows/builder")({
       { name: "description", content: "Visually build distributed DAG workflows." },
     ],
   }),
+  beforeLoad: () => requireAuth(),
   component: Builder,
 });
 

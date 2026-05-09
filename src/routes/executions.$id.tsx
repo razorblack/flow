@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api, mapBackendStatus } from "@/lib/api";
+import { requireAuth } from "@/lib/auth-guard";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/executions/$id")({
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/executions/$id")({
       { name: "description", content: "Real-time execution monitor." },
     ],
   }),
+  beforeLoad: () => requireAuth(),
   component: ExecutionDetail,
 });
 

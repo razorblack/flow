@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, Webhook, Clock, Plus, MoreHorizontal, Play } from "lucide-react";
 import { motion } from "framer-motion";
 import { api } from "@/lib/api";
+import { requireAuth } from "@/lib/auth-guard";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/workflows")({
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/workflows")({
       { name: "description", content: "Browse, search and manage your DAG workflows." },
     ],
   }),
+  beforeLoad: () => requireAuth(),
   component: WorkflowsLayout,
 });
 

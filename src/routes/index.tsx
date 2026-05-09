@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/flow/AppShell";
 import { StatusBadge } from "@/components/flow/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { activitySeries, executions, workers, successRateSeries } from "@/lib/flow/data";
+import { api } from "@/lib/api";
+import { requireAuth } from "@/lib/auth-guard";
+import { sampleLogs } from "@/lib/flow/data";
 import { Activity, AlertTriangle, Cpu, GitBranch, Plus, ArrowUpRight, Gauge } from "lucide-react";
 import {
   Area,
@@ -24,6 +27,7 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Distributed workflow orchestration overview." },
     ],
   }),
+  beforeLoad: () => requireAuth(),
   component: Dashboard,
 });
 
@@ -69,6 +73,29 @@ function Stat({
 }
 
 function Dashboard() {
+  const workflowsQuery = useQuery({
+    queryKey: ["workflows"],
+    queryFn: async () => {
+      const data = await api.workflows.list();
+      return data.map(api.ui.toWorkflowCard);
+    },
+  });
+
+  const executionsQuery = useQuery({
+    queryKey: ["executions"],
+    queryFn: async () => {
+      const records = await api.executions.listForCurrentUser();
+      return records.map(api.ui.toExecutionRow);
+    },
+  });
+
+  const workflows = workflowsQuery.data ?? [];
+  const recentExecutions = executionsQuery.data ?? [];
+
+  const totalWorkflows = workflows.length.toString();
+  const runningCount = recentExecutions.filter((e) => e.status === "running").length;
+  const failedCount = recentExecutions.filter((e) => e.status === "failed").length;
+
   return (
     <AppShell title="Overview" subtitle="Real-time orchestration across all regions">
       <div className="mx-auto max-w-[1400px] space-y-6 p-4 md:p-6">
@@ -76,170 +103,43 @@ function Dashboard() {
           <Stat
             icon={GitBranch}
             label="Total workflows"
-            value="42"
-            delta="+3 this week"
+            value={totalWorkflows}
+            delta={`${Math.max(0, totalWorkflows.length - 1)} active`}
             accent="bg-primary/15 text-primary"
           />
           <Stat
             icon={Activity}
             label="Running executions"
-            value="1,284"
-            delta="+12.4%"
+            value={runningCount.toString()}
+            delta={runningCount > 0 ? "in progress" : "none"}
             accent="bg-info/15 text-info"
           />
           <Stat
             icon={AlertTriangle}
-            label="Failed (24h)"
-            value="17"
-            delta="-22%"
+            label="Failed (recent)"
+            value={failedCount.toString()}
+            delta={failedCount > 0 ? "check logs" : "all good"}
             accent="bg-destructive/15 text-destructive"
           />
           <Stat
             icon={Cpu}
-            label="Worker health"
-            value="98.6%"
-            delta="6 nodes"
+            label="System status"
+            value={workflowsQuery.isLoading ? "…" : "OK"}
+            delta={workflowsQuery.isError ? "error" : "healthy"}
             accent="bg-success/15 text-success"
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2 rounded-xl glass p-5">
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="text-sm font-semibold">Execution activity</p>
-                <p className="text-xs text-muted-foreground">Last 24 hours · queue throughput</p>
-              </div>
-              <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary" />
-                  Success
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-destructive" />
-                  Failed
-                </span>
-              </div>
-            </div>
-            <div className="mt-4 h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={activitySeries}
-                  margin={{ left: -20, right: 8, top: 8, bottom: 0 }}
-                >
-                  <defs>
-                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="oklch(0.7 0.18 265)" stopOpacity={0.55} />
-                      <stop offset="100%" stopColor="oklch(0.7 0.18 265)" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="oklch(0.65 0.22 22)" stopOpacity={0.4} />
-                      <stop offset="100%" stopColor="oklch(0.65 0.22 22)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke="oklch(1 0 0 / 0.06)" vertical={false} />
-                  <XAxis
-                    dataKey="hour"
-                    tick={{ fill: "oklch(0.68 0.02 260)", fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                    interval={3}
-                  />
-                  <YAxis
-                    tick={{ fill: "oklch(0.68 0.02 260)", fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      background: "oklch(0.22 0.035 270)",
-                      border: "1px solid oklch(1 0 0 / 0.08)",
-                      borderRadius: 8,
-                      fontSize: 12,
-                    }}
-                    labelStyle={{ color: "oklch(0.85 0.015 260)" }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="success"
-                    stroke="oklch(0.7 0.18 265)"
-                    strokeWidth={2}
-                    fill="url(#g1)"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="failed"
-                    stroke="oklch(0.65 0.22 22)"
-                    strokeWidth={2}
-                    fill="url(#g2)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+        {workflowsQuery.isLoading && (
+          <div className="rounded-xl glass p-5 text-sm text-muted-foreground">Loading dashboard…</div>
+        )}
+        {workflowsQuery.isError && (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
+            {workflowsQuery.error instanceof Error
+              ? workflowsQuery.error.message
+              : "Failed to load workflows"}
           </div>
-
-          <div className="rounded-xl glass p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold">Success rate</p>
-                <p className="text-xs text-muted-foreground">14-day rolling</p>
-              </div>
-              <Gauge className="h-4 w-4 text-muted-foreground" />
-            </div>
-            <p className="mt-3 text-3xl font-semibold tracking-tight">
-              98.7<span className="text-base text-muted-foreground">%</span>
-            </p>
-            <div className="mt-3 h-32">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={successRateSeries}
-                  margin={{ left: -30, right: 4, top: 4, bottom: 0 }}
-                >
-                  <YAxis domain={[90, 100]} hide />
-                  <Tooltip
-                    contentStyle={{
-                      background: "oklch(0.22 0.035 270)",
-                      border: "1px solid oklch(1 0 0 / 0.08)",
-                      borderRadius: 8,
-                      fontSize: 12,
-                    }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="rate"
-                    stroke="oklch(0.72 0.18 155)"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="mt-4 space-y-2">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Workers
-              </p>
-              {workers.slice(0, 4).map((w) => (
-                <div key={w.id} className="flex items-center gap-2 text-xs">
-                  <span
-                    className={
-                      "h-1.5 w-1.5 rounded-full " +
-                      (w.status === "healthy"
-                        ? "bg-success animate-pulse-glow"
-                        : w.status === "idle"
-                          ? "bg-muted-foreground"
-                          : "bg-destructive")
-                    }
-                  />
-                  <span className="font-mono text-foreground/80">{w.id}</span>
-                  <span className="ml-auto text-muted-foreground">{w.region}</span>
-                  <span className="w-10 text-right tabular-nums text-muted-foreground">
-                    {w.load}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        )}
 
         <div className="rounded-xl glass overflow-hidden">
           <div className="flex items-center justify-between border-b border-border p-5">
@@ -252,32 +152,38 @@ function Dashboard() {
             </Button>
           </div>
           <div className="divide-y divide-border">
-            {executions.slice(0, 6).map((e) => (
-              <Link
-                key={e.id}
-                to="/executions/$id"
-                params={{ id: e.id }}
-                className="grid grid-cols-12 items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-white/[0.03]"
-              >
-                <div className="col-span-4 min-w-0">
-                  <p className="truncate font-medium">{e.workflowName}</p>
-                  <p className="font-mono text-xs text-muted-foreground">{e.id}</p>
-                </div>
-                <div className="col-span-2">
-                  <StatusBadge status={e.status} />
-                </div>
-                <div className="col-span-2 text-xs text-muted-foreground capitalize">
-                  {e.trigger}
-                </div>
-                <div className="col-span-2 text-xs text-muted-foreground">{e.startedAt}</div>
-                <div className="col-span-1 text-right text-xs tabular-nums text-muted-foreground">
-                  {e.duration}
-                </div>
-                <div className="col-span-1 text-right text-xs text-muted-foreground">
-                  retries {e.retries}
-                </div>
-              </Link>
-            ))}
+            {recentExecutions.length === 0 ? (
+              <div className="px-5 py-8 text-center text-sm text-muted-foreground">
+                No executions yet. Create and run a workflow to see them here.
+              </div>
+            ) : (
+              recentExecutions.slice(0, 6).map((e) => (
+                <Link
+                  key={e.id}
+                  to="/executions/$id"
+                  params={{ id: e.id }}
+                  className="grid grid-cols-12 items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-white/[0.03]"
+                >
+                  <div className="col-span-4 min-w-0">
+                    <p className="truncate font-medium">{e.workflowName}</p>
+                    <p className="font-mono text-xs text-muted-foreground">{e.id}</p>
+                  </div>
+                  <div className="col-span-2">
+                    <StatusBadge status={e.status} />
+                  </div>
+                  <div className="col-span-2 text-xs text-muted-foreground capitalize">
+                    {e.trigger}
+                  </div>
+                  <div className="col-span-2 text-xs text-muted-foreground">{e.startedAt}</div>
+                  <div className="col-span-1 text-right text-xs tabular-nums text-muted-foreground">
+                    {e.duration}
+                  </div>
+                  <div className="col-span-1 text-right text-xs text-muted-foreground">
+                    {e.retries}
+                  </div>
+                </Link>
+              ))
+            )}
           </div>
         </div>
 
