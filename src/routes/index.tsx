@@ -6,7 +6,6 @@ import { StatusBadge } from "@/components/flow/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { requireAuth } from "@/lib/auth-guard";
-import { sampleLogs } from "@/lib/flow/data";
 import { Activity, AlertTriangle, Cpu, GitBranch, Plus, ArrowUpRight, Gauge } from "lucide-react";
 import {
   Area,

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "@/components/flow/AppShell";
 import { StatusBadge } from "@/components/flow/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { sampleLogs, type ExecStatus } from "@/lib/flow/data";
+import { type ExecStatus } from "@/lib/flow/data";
 import {
   ArrowLeft,
   Pause,
@@ -31,20 +31,6 @@ export const Route = createFileRoute("/executions/$id")({
   component: ExecutionDetail,
 });
 
-const fallbackTimeline: {
-  id: string;
-  title: string;
-  status: ExecStatus;
-  t: string;
-  dur: string;
-}[] = [
-  { id: "trigger", title: "Webhook received", status: "success", t: "+0ms", dur: "24ms" },
-  { id: "http_1", title: "Fetch Charge", status: "success", t: "+80ms", dur: "412ms" },
-  { id: "cond_1", title: "Amount > $10", status: "success", t: "+580ms", dur: "8ms" },
-  { id: "http_2", title: "Post to Warehouse", status: "running", t: "+612ms", dur: "—" },
-  { id: "notify_1", title: "Notify #payments", status: "queued", t: "—", dur: "—" },
-];
-
 const levelColor = {
   info: "text-info",
   warn: "text-warning",
@@ -58,6 +44,12 @@ function ExecutionDetail() {
   const detailQuery = useQuery({
     queryKey: ["execution", id],
     queryFn: () => api.executions.details(id),
+    refetchInterval: 2500,
+  });
+
+  const logsQuery = useQuery({
+    queryKey: ["execution", id, "logs"],
+    queryFn: () => api.executions.logs(id),
     refetchInterval: 2500,
   });
 
@@ -79,6 +71,7 @@ function ExecutionDetail() {
 
   const execution = detailQuery.data?.execution;
   const nodeExecutions = detailQuery.data?.node_executions ?? [];
+  const logs = logsQuery.data ?? [];
 
   const status = execution ? mapBackendStatus(execution.status) : ("queued" as ExecStatus);
   const workflowName = execution?.workflowId ?? execution?.workflow_id ?? "Workflow";
@@ -90,16 +83,13 @@ function ExecutionDetail() {
     "—";
   const retries = execution?.retryCount ?? execution?.retry_count ?? 0;
 
-  const timeline =
-    nodeExecutions.length > 0
-      ? nodeExecutions.map((node) => ({
-          id: node.nodeId ?? node.node_id ?? node.id,
-          title: node.nodeId ?? node.node_id ?? "Node",
-          status: mapBackendStatus(node.status),
-          t: node.startedAt ?? node.started_at ?? "—",
-          dur: node.endedAt || node.ended_at ? "done" : "—",
-        }))
-      : fallbackTimeline;
+  const timeline = nodeExecutions.map((node) => ({
+    id: node.nodeId ?? node.node_id ?? node.id,
+    title: node.nodeId ?? node.node_id ?? "Node",
+    status: mapBackendStatus(node.status),
+    t: node.startedAt ?? node.started_at ?? "—",
+    dur: node.endedAt || node.ended_at ? "done" : "—",
+  }));
 
   return (
     <AppShell
@@ -275,18 +265,34 @@ function ExecutionDetail() {
             </div>
           </div>
           <div className="max-h-72 overflow-auto p-4 font-mono text-[12px] leading-6 scrollbar-thin">
-            {sampleLogs.map((l, i) => (
-              <div key={i} className="flex gap-3">
-                <span className="text-muted-foreground">{l.t}</span>
-                <span className={cn("w-12 uppercase", levelColor[l.level])}>{l.level}</span>
-                <span className="w-20 text-accent/80">{l.node}</span>
-                <span className="text-foreground/90">{l.msg}</span>
+            {logs.length === 0 ? (
+              <div className="flex gap-3 text-muted-foreground">
+                <span>•</span>
+                <span className="animate-pulse">awaiting logs…</span>
               </div>
-            ))}
-            <div className="flex gap-3 text-muted-foreground">
-              <span>•</span>
-              <span className="animate-pulse">awaiting next event…</span>
-            </div>
+            ) : (
+              logs.map((l, i) => {
+                const logTime = l.createdAt ?? l.created_at ?? "—";
+                return (
+                  <div key={i} className="flex gap-3">
+                    <span className="text-muted-foreground">
+                      {logTime !== "—" ? new Date(logTime).toLocaleTimeString() : logTime}
+                    </span>
+                    <span className={cn("w-12 uppercase", levelColor[l.level as keyof typeof levelColor] ?? "text-foreground")}>
+                      {l.level}
+                    </span>
+                    <span className="w-20 text-accent/80">{l.nodeId ?? l.node_id ?? "—"}</span>
+                    <span className="text-foreground/90">{l.message}</span>
+                  </div>
+                );
+              })
+            )}
+            {logs.length > 0 && (
+              <div className="flex gap-3 text-muted-foreground mt-2">
+                <span>•</span>
+                <span className="animate-pulse">awaiting next event…</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

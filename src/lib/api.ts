@@ -78,6 +78,20 @@ export type NodeExecutionDto = {
   error?: string | null;
 };
 
+export type NodeLogDto = {
+  id: string;
+  executionId?: string;
+  execution_id?: string;
+  nodeId?: string;
+  node_id?: string;
+  level: string;
+  message: string;
+  contextJson?: string;
+  context_json?: string;
+  createdAt?: string;
+  created_at?: string;
+};
+
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
@@ -350,6 +364,9 @@ export const api = {
         method: "POST",
         body: fromNodeId ? { fromNodeId } : {},
       });
+    },
+    logs(executionId: string) {
+      return request<NodeLogDto[]>(`/executions/${executionId}/logs`);
     },
     async listForCurrentUser() {
       const workflows = await api.workflows.list();
