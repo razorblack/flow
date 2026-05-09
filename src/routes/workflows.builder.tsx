@@ -33,6 +33,7 @@ import {
   Pause,
   Square,
   X,
+  Trash2,
 } from "lucide-react";
 import { StatusBadge } from "@/components/flow/StatusBadge";
 import { api } from "@/lib/api";
@@ -227,6 +228,21 @@ function Builder() {
         data: { kind, title: label, subtitle: "Configure me" },
       }),
     );
+  };
+
+  const deleteNode = (nodeId: string) => {
+    setNodes((nds) => nds.filter((n) => n.id !== nodeId));
+    setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
+    setSelected(null);
+  };
+
+  const updateNodeData = (nodeId: string, updates: Partial<FlowNodeData>) => {
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...updates } } : n)),
+    );
+    if (selected?.id === nodeId) {
+      setSelected((prev) => (prev ? { ...prev, data: { ...prev.data, ...updates } } : null));
+    }
   };
 
   const status: "running" | "paused" | "killed" | "success" = paused
@@ -461,53 +477,181 @@ function Builder() {
               </button>
             </div>
             <div className="flex-1 space-y-5 overflow-auto p-4 scrollbar-thin">
+              {/* Common Fields */}
               <div className="space-y-2">
                 <Label className="text-xs">Title</Label>
-                <Input defaultValue={selected.data.title} className="glass border-border" />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-xs">Endpoint</Label>
                 <Input
-                  defaultValue={selected.data.subtitle ?? ""}
-                  className="glass border-border font-mono text-xs"
+                  value={selected.data.title}
+                  onChange={(e) => updateNodeData(selected.id, { title: e.target.value })}
+                  className="glass border-border"
                 />
               </div>
-              <div className="space-y-2">
-                <Label className="text-xs">Headers</Label>
-                <Textarea
-                  rows={3}
-                  defaultValue={`{\n  "Authorization": "Bearer {{secrets.STRIPE_KEY}}"\n}`}
-                  className="glass border-border font-mono text-xs"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
+
+              {/* Webhook Configuration */}
+              {selected.data.kind === "webhook" && (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Webhook Path</Label>
+                    <Input
+                      value={selected.data.subtitle ?? ""}
+                      onChange={(e) => updateNodeData(selected.id, { subtitle: e.target.value })}
+                      placeholder="e.g., /webhooks/stripe"
+                      className="glass border-border font-mono text-xs"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Auth Type</Label>
+                    <select className="glass border border-border rounded-md px-3 py-2 text-xs w-full">
+                      <option>None</option>
+                      <option>API Key</option>
+                      <option>Bearer Token</option>
+                      <option>HMAC</option>
+                    </select>
+                  </div>
+                </>
+              )}
+
+              {/* Cron Configuration */}
+              {selected.data.kind === "cron" && (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Schedule (Cron)</Label>
+                    <Input
+                      value={selected.data.subtitle ?? ""}
+                      onChange={(e) => updateNodeData(selected.id, { subtitle: e.target.value })}
+                      placeholder="0 9 * * * (every 9 AM)"
+                      className="glass border-border font-mono text-xs"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Timezone</Label>
+                    <Input defaultValue="UTC" className="glass border-border text-xs" />
+                  </div>
+                </>
+              )}
+
+              {/* HTTP Configuration */}
+              {selected.data.kind === "http" && (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Method</Label>
+                    <select
+                      defaultValue="GET"
+                      className="glass border border-border rounded-md px-3 py-2 text-xs w-full"
+                    >
+                      <option>GET</option>
+                      <option>POST</option>
+                      <option>PUT</option>
+                      <option>PATCH</option>
+                      <option>DELETE</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">URL</Label>
+                    <Input
+                      value={selected.data.subtitle ?? ""}
+                      onChange={(e) => updateNodeData(selected.id, { subtitle: e.target.value })}
+                      placeholder="https://api.example.com/endpoint"
+                      className="glass border-border font-mono text-xs"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Headers (JSON)</Label>
+                    <Textarea
+                      rows={3}
+                      defaultValue={`{\n  "Authorization": "Bearer {{secrets.KEY}}"\n}`}
+                      className="glass border-border font-mono text-xs"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label className="text-xs">Timeout (s)</Label>
+                      <Input defaultValue="30" className="glass border-border" type="number" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs">Max Retries</Label>
+                      <Input defaultValue="3" className="glass border-border" type="number" />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Condition Configuration */}
+              {selected.data.kind === "condition" && (
                 <div className="space-y-2">
-                  <Label className="text-xs">Timeout (s)</Label>
-                  <Input defaultValue="30" className="glass border-border" />
+                  <Label className="text-xs">Expression</Label>
+                  <Textarea
+                    value={selected.data.subtitle ?? ""}
+                    onChange={(e) => updateNodeData(selected.id, { subtitle: e.target.value })}
+                    placeholder="e.g., ctx.status == 200 && ctx.amount > 1000"
+                    rows={4}
+                    className="glass border-border font-mono text-xs"
+                  />
+                  <p className="text-[10px] text-muted-foreground">
+                    Use ctx. to access execution context variables
+                  </p>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-xs">Max retries</Label>
-                  <Input defaultValue="3" className="glass border-border" />
-                </div>
-              </div>
-              <div className="flex items-center justify-between rounded-lg glass p-3">
-                <div>
-                  <p className="text-sm font-medium">Retry on failure</p>
-                  <p className="text-xs text-muted-foreground">Exponential backoff</p>
-                </div>
-                <Switch defaultChecked />
-              </div>
+              )}
+
+              {/* Notify Configuration */}
+              {selected.data.kind === "notify" && (
+                <>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Recipient Email</Label>
+                    <Input
+                      value={selected.data.subtitle ?? ""}
+                      onChange={(e) => updateNodeData(selected.id, { subtitle: e.target.value })}
+                      placeholder="admin@example.com"
+                      type="email"
+                      className="glass border-border text-xs"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Subject</Label>
+                    <Input
+                      placeholder="e.g., Workflow Notification"
+                      className="glass border-border text-xs"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Message Body</Label>
+                    <Textarea
+                      rows={3}
+                      placeholder="Use {{variable}} for dynamic content"
+                      className="glass border-border font-mono text-xs"
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* Preview */}
               <div>
                 <Label className="text-xs">Preview</Label>
-                <pre className="mt-2 max-h-56 overflow-auto rounded-lg border border-border bg-[oklch(0.16_0.025_270)] p-3 font-mono text-[11px] leading-relaxed text-muted-foreground scrollbar-thin">
+                <pre className="mt-2 max-h-32 overflow-auto rounded-lg border border-border bg-[oklch(0.16_0.025_270)] p-3 font-mono text-[11px] leading-relaxed text-muted-foreground scrollbar-thin">
                   {jsonPreview}
                 </pre>
               </div>
             </div>
-            <div className="border-t border-border p-3">
-              <Button variant="hero" className="w-full">
+            <div className="border-t border-border flex gap-2 p-3">
+              <Button
+                variant="hero"
+                className="flex-1"
+                onClick={() => {
+                  toast.success("Node configuration saved");
+                }}
+              >
                 <Save className="h-4 w-4" />
-                Save node
+                Save
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => {
+                  deleteNode(selected.id);
+                  toast.success("Node deleted");
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
               </Button>
             </div>
           </aside>
