@@ -16,7 +16,7 @@ export const Route = createFileRoute("/executions/$id")({
   component: ExecutionDetail,
 });
 
-const timeline = [
+const timeline: { id: string; title: string; status: import("@/lib/flow/data").ExecStatus; t: string; dur: string }[] = [
   { id: "trigger", title: "Webhook received",  status: "success" as const, t: "+0ms",     dur: "24ms" },
   { id: "http_1",  title: "Fetch Charge",       status: "success" as const, t: "+80ms",    dur: "412ms" },
   { id: "cond_1",  title: "Amount > $10",       status: "success" as const, t: "+580ms",   dur: "8ms" },
