@@ -1,12 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Workflow, Activity, Settings, Boxes, Sparkles } from "lucide-react";
+import { LayoutDashboard, Workflow, Activity, Settings, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/workflows", label: "Workflows", icon: Workflow },
   { to: "/executions", label: "Executions", icon: Activity },
-  { to: "/workers", label: "Workers", icon: Boxes },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
