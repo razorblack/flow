@@ -130,7 +130,9 @@ function Dashboard() {
         </div>
 
         {workflowsQuery.isLoading && (
-          <div className="rounded-xl glass p-5 text-sm text-muted-foreground">Loading dashboard…</div>
+          <div className="rounded-xl glass p-5 text-sm text-muted-foreground">
+            Loading dashboard…
+          </div>
         )}
         {workflowsQuery.isError && (
           <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">

@@ -278,7 +278,12 @@ function ExecutionDetail() {
                     <span className="text-muted-foreground">
                       {logTime !== "—" ? new Date(logTime).toLocaleTimeString() : logTime}
                     </span>
-                    <span className={cn("w-12 uppercase", levelColor[l.level as keyof typeof levelColor] ?? "text-foreground")}>
+                    <span
+                      className={cn(
+                        "w-12 uppercase",
+                        levelColor[l.level as keyof typeof levelColor] ?? "text-foreground",
+                      )}
+                    >
                       {l.level}
                     </span>
                     <span className="w-20 text-accent/80">{l.nodeId ?? l.node_id ?? "—"}</span>

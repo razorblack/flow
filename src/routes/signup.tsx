@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { AuthWorkflowPreview } from "@/components/auth/AuthWorkflowPreview";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -17,33 +18,6 @@ export const Route = createFileRoute("/signup")({
   }),
   component: Signup,
 });
-
-function NodePreview({
-  x,
-  y,
-  label,
-  kind,
-  delay = 0,
-}: {
-  x: number;
-  y: number;
-  label: string;
-  kind: string;
-  delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.5 }}
-      style={{ left: x, top: y }}
-      className="absolute w-44 rounded-lg border border-border bg-[oklch(0.22_0.035_270)] p-2.5 shadow-(--shadow-elegant)"
-    >
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{kind}</p>
-      <p className="text-sm font-semibold">{label}</p>
-    </motion.div>
-  );
-}
 
 function Signup() {
   const router = useRouter();
@@ -97,37 +71,16 @@ function Signup() {
               first-class pause and stop controls.
             </p>
           </div>
-          <div className="relative h-72">
-            <svg className="absolute inset-0 h-full w-full" viewBox="0 0 600 280" fill="none">
-              <path
-                d="M 120 55 C 220 55 220 120 320 120"
-                stroke="oklch(0.7 0.18 265)"
-                strokeWidth="2"
-                strokeDasharray="6 6"
-                className="animate-dash"
-              />
-              <path
-                d="M 120 200 C 220 200 220 130 320 130"
-                stroke="oklch(0.7 0.2 295)"
-                strokeWidth="2"
-                strokeDasharray="6 6"
-                className="animate-dash"
-              />
-              <path
-                d="M 480 120 C 540 120 540 120 600 120"
-                stroke="oklch(0.72 0.18 155)"
-                strokeWidth="2"
-                strokeDasharray="6 6"
-                className="animate-dash"
-              />
-            </svg>
-            <NodePreview x={20} y={20} kind="Signup" label="Create workspace" delay={0.1} />
-            <NodePreview x={20} y={170} kind="Auth" label="JWT + refresh token" delay={0.2} />
-            <NodePreview x={300} y={95} kind="Flow" label="Build first DAG" delay={0.3} />
-            <NodePreview x={460} y={95} kind="Workers" label="Scale execution" delay={0.4} />
-          </div>
+          <AuthWorkflowPreview
+            nodes={[
+              { x: 12, y: 24, kind: "Signup", label: "Create workspace" },
+              { x: 12, y: 76, kind: "Auth", label: "JWT + refresh token" },
+              { x: 50, y: 50, kind: "Flow", label: "Build first DAG" },
+              { x: 88, y: 50, kind: "Workers", label: "Scale execution" },
+            ]}
+          />
           <p className="text-xs text-muted-foreground">
-            © 2026 FLOW Labs · orchestration for distributed teams.
+            © 2026 Razorblack · personal workflow orchestration project.
           </p>
         </div>
       </div>

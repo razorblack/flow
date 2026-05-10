@@ -65,14 +65,14 @@ cp .env.example .env.local
 
 2. Adjust values as needed:
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_BACKEND_ORIGIN` | Backend origin URL |
-| `VITE_API_BASE_URL` | API base URL used by the centralized client |
-| `VITE_BACKEND_HEALTH_URL` | Backend health endpoint |
-| `VITE_BACKEND_DOCS_URL` | Backend Swagger/docs URL |
-| `VITE_WS_BASE_URL` | WebSocket base URL |
-| `VITE_REQUEST_TIMEOUT_MS` | Request timeout for API calls |
+| Variable                  | Purpose                                     |
+| ------------------------- | ------------------------------------------- |
+| `VITE_BACKEND_ORIGIN`     | Backend origin URL                          |
+| `VITE_API_BASE_URL`       | API base URL used by the centralized client |
+| `VITE_BACKEND_HEALTH_URL` | Backend health endpoint                     |
+| `VITE_BACKEND_DOCS_URL`   | Backend Swagger/docs URL                    |
+| `VITE_WS_BASE_URL`        | WebSocket base URL                          |
+| `VITE_REQUEST_TIMEOUT_MS` | Request timeout for API calls               |
 
 All API calls are centralized in `src/lib/api.ts`, and env parsing/defaults are in `src/lib/env.ts`.
 

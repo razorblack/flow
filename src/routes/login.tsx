@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { api, setAuthSession } from "@/lib/api";
+import { AuthWorkflowPreview } from "@/components/auth/AuthWorkflowPreview";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -18,33 +19,6 @@ export const Route = createFileRoute("/login")({
   }),
   component: Login,
 });
-
-function NodePreview({
-  x,
-  y,
-  label,
-  kind,
-  delay = 0,
-}: {
-  x: number;
-  y: number;
-  label: string;
-  kind: string;
-  delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.5 }}
-      style={{ left: x, top: y }}
-      className="absolute w-44 rounded-lg border border-border bg-[oklch(0.22_0.035_270)] p-2.5 shadow-[var(--shadow-elegant)]"
-    >
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{kind}</p>
-      <p className="text-sm font-semibold">{label}</p>
-    </motion.div>
-  );
-}
 
 function Login() {
   const router = useRouter();
@@ -93,37 +67,16 @@ function Login() {
               triggered, with first-class pause and kill controls.
             </p>
           </div>
-          <div className="relative h-72">
-            <svg className="absolute inset-0 h-full w-full" viewBox="0 0 600 280" fill="none">
-              <path
-                d="M 130 50 C 220 50 220 120 320 120"
-                stroke="oklch(0.7 0.18 265)"
-                strokeWidth="2"
-                strokeDasharray="6 6"
-                className="animate-dash"
-              />
-              <path
-                d="M 130 200 C 220 200 220 130 320 130"
-                stroke="oklch(0.7 0.2 295)"
-                strokeWidth="2"
-                strokeDasharray="6 6"
-                className="animate-dash"
-              />
-              <path
-                d="M 480 120 C 540 120 540 120 600 120"
-                stroke="oklch(0.72 0.18 155)"
-                strokeWidth="2"
-                strokeDasharray="6 6"
-                className="animate-dash"
-              />
-            </svg>
-            <NodePreview x={20} y={20} kind="Webhook" label="On Stripe Event" delay={0.1} />
-            <NodePreview x={20} y={170} kind="Cron" label="0 3 * * *" delay={0.2} />
-            <NodePreview x={300} y={95} kind="HTTP" label="Fetch Charge" delay={0.3} />
-            <NodePreview x={460} y={95} kind="Notify" label="Slack #payments" delay={0.4} />
-          </div>
+          <AuthWorkflowPreview
+            nodes={[
+              { x: 12, y: 24, kind: "Webhook", label: "On Stripe Event" },
+              { x: 12, y: 76, kind: "Cron", label: "0 3 * * *" },
+              { x: 50, y: 50, kind: "HTTP", label: "Fetch Charge" },
+              { x: 88, y: 50, kind: "Notify", label: "Slack #payments" },
+            ]}
+          />
           <p className="text-xs text-muted-foreground">
-            © 2026 FLOW Labs · trusted by engineers at Linear, Vercel, Retool.
+            © 2026 Razorblack · personal workflow orchestration project.
           </p>
         </div>
       </div>

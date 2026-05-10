@@ -22,11 +22,8 @@ export const env = {
   appName: import.meta.env.VITE_APP_NAME || "FLOW",
   backendOrigin,
   apiBaseUrl,
-  backendHealthUrl:
-    import.meta.env.VITE_BACKEND_HEALTH_URL || `${backendOrigin}/api/v1/health`,
-  backendDocsUrl:
-    import.meta.env.VITE_BACKEND_DOCS_URL || `${backendOrigin}/swagger-ui.html`,
+  backendHealthUrl: import.meta.env.VITE_BACKEND_HEALTH_URL || `${backendOrigin}/api/v1/health`,
+  backendDocsUrl: import.meta.env.VITE_BACKEND_DOCS_URL || `${backendOrigin}/swagger-ui.html`,
   wsBaseUrl,
   requestTimeoutMs: parseNumber(import.meta.env.VITE_REQUEST_TIMEOUT_MS, 15000),
 } as const;
-
