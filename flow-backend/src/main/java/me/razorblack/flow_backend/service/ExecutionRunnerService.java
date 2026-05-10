@@ -14,7 +14,6 @@ import me.razorblack.flow_backend.workflow.model.WorkflowEdge;
 import me.razorblack.flow_backend.workflow.model.WorkflowNode;
 import me.razorblack.flow_backend.workflow.service.ConditionEvaluator;
 import me.razorblack.flow_backend.workflow.service.DagService;
-import org.springframework.core.task.TaskExecutor;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -23,7 +22,6 @@ import java.util.*;
 
 @Service
 public class ExecutionRunnerService {
-    private final TaskExecutor taskExecutor;
     private final ExecutionRepository executionRepository;
     private final WorkflowRepository workflowRepository;
     private final NodeExecutionRepository nodeExecutionRepository;
@@ -35,7 +33,6 @@ public class ExecutionRunnerService {
     private final NodeHandlerRegistry nodeHandlerRegistry;
 
     public ExecutionRunnerService(
-            TaskExecutor taskExecutor,
             ExecutionRepository executionRepository,
             WorkflowRepository workflowRepository,
             NodeExecutionRepository nodeExecutionRepository,
@@ -46,7 +43,6 @@ public class ExecutionRunnerService {
             ConditionEvaluator conditionEvaluator,
             NodeHandlerRegistry nodeHandlerRegistry
     ) {
-        this.taskExecutor = taskExecutor;
         this.executionRepository = executionRepository;
         this.workflowRepository = workflowRepository;
         this.nodeExecutionRepository = nodeExecutionRepository;
@@ -58,11 +54,7 @@ public class ExecutionRunnerService {
         this.nodeHandlerRegistry = nodeHandlerRegistry;
     }
 
-    public void dispatch(UUID executionId) {
-        taskExecutor.execute(() -> run(executionId));
-    }
-
-    private void run(UUID executionId) {
+    public void run(UUID executionId) {
         ExecutionEntity execution = executionRepository.findById(executionId).orElseThrow();
         WorkflowEntity workflow = workflowRepository.findById(execution.getWorkflowId()).orElseThrow();
 

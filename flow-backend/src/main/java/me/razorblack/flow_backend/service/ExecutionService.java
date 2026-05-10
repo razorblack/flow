@@ -3,6 +3,7 @@ package me.razorblack.flow_backend.service;
 import me.razorblack.flow_backend.common.exception.BadRequestException;
 import me.razorblack.flow_backend.common.exception.NotFoundException;
 import me.razorblack.flow_backend.common.util.JsonMapper;
+import me.razorblack.flow_backend.execution.dispatch.ExecutionDispatcher;
 import me.razorblack.flow_backend.model.ExecutionStatus;
 import me.razorblack.flow_backend.persistence.entity.ExecutionEntity;
 import me.razorblack.flow_backend.persistence.entity.NodeExecutionEntity;
@@ -25,7 +26,7 @@ public class ExecutionService {
     private final WorkflowRepository workflowRepository;
     private final NodeExecutionRepository nodeExecutionRepository;
     private final NodeLogRepository nodeLogRepository;
-    private final ExecutionRunnerService executionRunnerService;
+    private final ExecutionDispatcher executionDispatcher;
     private final JsonMapper jsonMapper;
 
     public ExecutionService(
@@ -33,14 +34,14 @@ public class ExecutionService {
             WorkflowRepository workflowRepository,
             NodeExecutionRepository nodeExecutionRepository,
             NodeLogRepository nodeLogRepository,
-            ExecutionRunnerService executionRunnerService,
+            ExecutionDispatcher executionDispatcher,
             JsonMapper jsonMapper
     ) {
         this.executionRepository = executionRepository;
         this.workflowRepository = workflowRepository;
         this.nodeExecutionRepository = nodeExecutionRepository;
         this.nodeLogRepository = nodeLogRepository;
-        this.executionRunnerService = executionRunnerService;
+        this.executionDispatcher = executionDispatcher;
         this.jsonMapper = jsonMapper;
     }
 
@@ -60,7 +61,7 @@ public class ExecutionService {
 
         workflow.incrementExecutionCount();
         workflowRepository.save(workflow);
-        executionRunnerService.dispatch(execution.getId());
+        executionDispatcher.dispatch(execution.getId());
         return execution;
     }
 

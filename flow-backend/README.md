@@ -82,6 +82,9 @@ Supported environment variables:
 | `FLOW_SECURITY_SECRET` | `change-me-please-for-production` | Token signing secret (must change in production) |
 | `FLOW_ACCESS_TOKEN_SECONDS` | `3600` | Access token TTL |
 | `FLOW_REFRESH_TOKEN_DAYS` | `7` | Refresh token TTL |
+| `FLOW_EXECUTION_DISPATCHER` | `in_process` | Dispatch strategy (`in_process`, `redis`, `kafka`) |
+
+> `redis` and `kafka` dispatcher modes are currently extension placeholders and will fail fast until a real publisher/consumer implementation is added.
 
 ### Windows (PowerShell)
 
