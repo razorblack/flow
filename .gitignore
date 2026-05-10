@@ -3,6 +3,7 @@
 .idea/
 .DS_Store
 Thumbs.db
+.github/
 
 # Local env files
 .env
