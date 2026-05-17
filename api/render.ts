@@ -1,6 +1,10 @@
 export const config = {
-  runtime: "edge",
+  runtime: "nodejs",
 };
+
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 type FetchHandler = {
   fetch: (request: Request, env?: unknown, ctx?: unknown) => Promise<Response> | Response;
@@ -22,7 +26,14 @@ export default async function handler(request: Request): Promise<Response> {
   }
 
   const forwardedRequest = new Request(url.toString(), request);
-  const serverBundle = (await import("../dist/server/index.js")) as { default?: FetchHandler };
+  const serverEntryPath = join(process.cwd(), "dist", "server", "index.js");
+  if (!existsSync(serverEntryPath)) {
+    return new Response("Server bundle is not available.", { status: 500 });
+  }
+
+  const serverBundle = (await import(pathToFileURL(serverEntryPath).href)) as {
+    default?: FetchHandler;
+  };
   const server = serverBundle.default;
 
   if (!server || typeof server.fetch !== "function") {
