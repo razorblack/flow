@@ -3,7 +3,7 @@
   "outputDirectory": "dist/client",
   "functions": {
     "api/render.ts": {
-      "includeFiles": "dist/server/**"
+      "includeFiles": ["dist/server/**"]
     }
   },
   "routes": [{ "handle": "filesystem" }, { "src": "/(.*)", "dest": "/api/render" }]

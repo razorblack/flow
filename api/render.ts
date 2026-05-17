@@ -3,8 +3,8 @@ export const config = {
 };
 
 import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 type FetchHandler = {
@@ -44,6 +44,18 @@ function toHeaders(req: IncomingMessage): Headers {
   return headers;
 }
 
+function resolveServerEntryPath() {
+  const currentFileDir = dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    join(process.cwd(), "dist", "server", "index.js"),
+    join(currentFileDir, "..", "dist", "server", "index.js"),
+    join(currentFileDir, "dist", "server", "index.js"),
+    resolve("/var/task", "dist", "server", "index.js"),
+  ];
+
+  return candidates.find((candidate) => existsSync(candidate));
+}
+
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
@@ -63,8 +75,8 @@ export default async function handler(
     body,
   });
 
-  const serverEntryPath = join(process.cwd(), "dist", "server", "index.js");
-  if (!existsSync(serverEntryPath)) {
+  const serverEntryPath = resolveServerEntryPath();
+  if (!serverEntryPath) {
     res.statusCode = 500;
     res.end("Server bundle is not available.");
     return;
