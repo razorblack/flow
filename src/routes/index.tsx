@@ -1,11 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/flow/AppShell";
 import { StatusBadge } from "@/components/flow/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api";
-import { requireAuth } from "@/lib/auth-guard";
+import { api, isAuthenticated } from "@/lib/api";
 import { Activity, AlertTriangle, Cpu, GitBranch, Plus, ArrowUpRight, Gauge } from "lucide-react";
 import {
   Area,
@@ -26,7 +25,11 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Distributed workflow orchestration overview." },
     ],
   }),
-  beforeLoad: () => requireAuth(),
+  beforeLoad: () => {
+    if (!isAuthenticated()) {
+      throw redirect({ to: "/login" });
+    }
+  },
   component: Dashboard,
 });
 

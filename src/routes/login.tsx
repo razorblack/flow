@@ -3,7 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sparkles, Github } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -92,26 +92,6 @@ function Login() {
           <div>
             <h1 className="text-xl font-semibold tracking-tight">Welcome back</h1>
             <p className="mt-1 text-sm text-muted-foreground">Sign in to your FLOW workspace</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="glass" className="w-full">
-              <Github className="h-4 w-4" />
-              GitHub
-            </Button>
-            <Button variant="glass" className="w-full">
-              <svg className="h-4 w-4" viewBox="0 0 24 24">
-                <path
-                  fill="currentColor"
-                  d="M21.35 11.1H12v3.2h5.35c-.23 1.4-1.62 4.1-5.35 4.1-3.22 0-5.85-2.66-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.57-2.47C16.83 3.86 14.69 3 12 3 6.98 3 3 7 3 12s3.98 9 9 9c5.2 0 8.62-3.65 8.62-8.79 0-.59-.06-1.04-.27-1.11Z"
-                />
-              </svg>
-              Google
-            </Button>
-          </div>
-          <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            or
-            <span className="h-px flex-1 bg-border" />
           </div>
           <form className="space-y-3" onSubmit={onSubmit}>
             <div className="space-y-1.5">
