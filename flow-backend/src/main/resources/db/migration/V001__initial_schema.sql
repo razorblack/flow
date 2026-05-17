@@ -183,6 +183,6 @@ CREATE INDEX idx_failed_login_user_id ON failed_login_logs(user_id);
 CREATE INDEX idx_failed_login_email ON failed_login_logs(email);
 CREATE INDEX idx_failed_login_ip ON failed_login_logs(ip_address);
 CREATE INDEX idx_failed_login_created_at ON failed_login_logs(created_at);
-CREATE INDEX idx_failed_login_recent ON failed_login_logs(created_at DESC) WHERE created_at > NOW() - INTERVAL '15 minutes';
+CREATE INDEX idx_failed_login_recent ON failed_login_logs(created_at DESC);
 
 COMMIT;
