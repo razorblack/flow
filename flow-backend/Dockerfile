@@ -39,14 +39,8 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
 
-# Set environment variables with defaults
-ENV FLOW_DB_URL=jdbc:postgresql://postgres:5432/flow_db
-ENV FLOW_DB_USERNAME=postgres
-ENV FLOW_DB_PASSWORD=postgres
-ENV FLOW_SECURITY_SECRET=change-me-please-for-production
-ENV FLOW_ACCESS_TOKEN_SECONDS=3600
-ENV FLOW_REFRESH_TOKEN_DAYS=7
-ENV SERVER_PORT=8080
+# Runtime configuration is injected via docker-compose/.env or deployment env vars.
+# Do not bake credentials or secrets into the image.
 ENV JAVA_OPTS="-Xmx512m -Xms256m"
 
 # Run the application

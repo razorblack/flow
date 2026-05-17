@@ -13,9 +13,6 @@
 
 # Build
 target
-.mvn
-mvnw.cmd
-mvnw
 
 # Docker
 Dockerfile
