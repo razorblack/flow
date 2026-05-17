@@ -1,5 +1,10 @@
 {
   "buildCommand": "bun run build",
   "outputDirectory": "dist/client",
+  "functions": {
+    "api/render.ts": {
+      "includeFiles": "dist/server/**"
+    }
+  },
   "routes": [{ "handle": "filesystem" }, { "src": "/(.*)", "dest": "/api/render" }]
 }

@@ -5,6 +5,7 @@ export const config = {
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
 type FetchHandler = {
   fetch: (request: Request, env?: unknown, ctx?: unknown) => Promise<Response> | Response;
@@ -13,22 +14,60 @@ type FetchHandler = {
 function createWaitUntilContext() {
   return {
     waitUntil(_promise: Promise<unknown>) {
-      // Vercel Edge runtime supports waitUntil; we keep this shim for compatibility.
+      // No-op for Node serverless runtime.
     },
   };
 }
 
-export default async function handler(request: Request): Promise<Response> {
-  const url = new URL(request.url);
+async function readBody(req: IncomingMessage): Promise<Uint8Array | undefined> {
+  if (req.method === "GET" || req.method === "HEAD") {
+    return undefined;
+  }
+
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of req) {
+    if (typeof chunk === "string") {
+      chunks.push(Buffer.from(chunk));
+    } else {
+      chunks.push(chunk);
+    }
+  }
+  return chunks.length ? Buffer.concat(chunks) : undefined;
+}
+
+function toHeaders(req: IncomingMessage): Headers {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (value === undefined) continue;
+    headers.set(key, Array.isArray(value) ? value.join(", ") : value);
+  }
+  return headers;
+}
+
+export default async function handler(
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  const host = req.headers.host ?? "localhost";
+  const requestUrl = new URL(req.url ?? "/", `https://${host}`);
+  const url = new URL(requestUrl.toString());
   if (url.pathname.startsWith("/api/")) {
     const stripped = url.pathname.slice(4);
     url.pathname = stripped.length > 0 ? stripped : "/";
   }
 
-  const forwardedRequest = new Request(url.toString(), request);
+  const body = await readBody(req);
+  const forwardedRequest = new Request(url.toString(), {
+    method: req.method ?? "GET",
+    headers: toHeaders(req),
+    body,
+  });
+
   const serverEntryPath = join(process.cwd(), "dist", "server", "index.js");
   if (!existsSync(serverEntryPath)) {
-    return new Response("Server bundle is not available.", { status: 500 });
+    res.statusCode = 500;
+    res.end("Server bundle is not available.");
+    return;
   }
 
   const serverBundle = (await import(pathToFileURL(serverEntryPath).href)) as {
@@ -37,8 +76,17 @@ export default async function handler(request: Request): Promise<Response> {
   const server = serverBundle.default;
 
   if (!server || typeof server.fetch !== "function") {
-    return new Response("Server bundle is not available.", { status: 500 });
+    res.statusCode = 500;
+    res.end("Server bundle is not available.");
+    return;
   }
 
-  return server.fetch(forwardedRequest, {}, createWaitUntilContext());
+  const response = await server.fetch(forwardedRequest, {}, createWaitUntilContext());
+  res.statusCode = response.status;
+  response.headers.forEach((value, key) => {
+    res.setHeader(key, value);
+  });
+
+  const responseBody = Buffer.from(await response.arrayBuffer());
+  res.end(responseBody);
 }
