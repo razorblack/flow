@@ -1,5 +1,5 @@
 {
   "buildCommand": "bun run build",
   "outputDirectory": "dist/client",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "routes": [{ "handle": "filesystem" }, { "src": "/(.*)", "dest": "/api/render" }]
 }
