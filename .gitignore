@@ -3,7 +3,8 @@
 .idea/
 .DS_Store
 Thumbs.db
-.github/
+.github/*
+!.github/pull_request_template.md
 
 # Local env files
 .env
