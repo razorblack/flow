@@ -1,6 +1,7 @@
 package me.razorblack.flow_backend.persistence.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnTransformer;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -22,6 +23,7 @@ public class WorkflowEntity {
     private String description;
 
     @Column(name = "dag_json", nullable = false, columnDefinition = "jsonb")
+    @ColumnTransformer(write = "?::jsonb")
     private String dagJson;
 
     @Column(name = "status")
