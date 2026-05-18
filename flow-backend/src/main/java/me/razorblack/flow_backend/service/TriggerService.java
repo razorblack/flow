@@ -1,5 +1,6 @@
 package me.razorblack.flow_backend.service;
 
+import me.razorblack.flow_backend.common.exception.BadRequestException;
 import me.razorblack.flow_backend.common.exception.NotFoundException;
 import me.razorblack.flow_backend.common.util.JsonMapper;
 import me.razorblack.flow_backend.persistence.entity.ExecutionEntity;
@@ -102,6 +103,9 @@ public class TriggerService {
         }
         WorkflowEntity workflow = workflowRepository.findById(trigger.getWorkflowId())
                 .orElseThrow(() -> new NotFoundException("Workflow not found"));
+        if (!workflow.isEnabled()) {
+            throw new BadRequestException("Workflow is disabled");
+        }
         ExecutionEntity execution = executionService.create(workflow.getUserId(), workflow.getId(), Map.of("payload", payload));
         trigger.setLastTriggeredAt(Instant.now());
         triggerRepository.save(trigger);
@@ -112,4 +116,3 @@ public class TriggerService {
         );
     }
 }
-

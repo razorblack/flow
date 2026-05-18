@@ -48,9 +48,6 @@ public class ExecutionService {
     public ExecutionEntity create(UUID userId, UUID workflowId, Map<String, Object> context) {
         WorkflowEntity workflow = workflowRepository.findByIdAndUserIdAndDeletedAtIsNull(workflowId, userId)
                 .orElseThrow(() -> new NotFoundException("Workflow not found"));
-        if (!workflow.isEnabled()) {
-            throw new BadRequestException("Workflow is disabled");
-        }
 
         ExecutionEntity execution = new ExecutionEntity();
         execution.setWorkflowId(workflowId);
@@ -132,4 +129,3 @@ public class ExecutionService {
         return nodeLogRepository.findByExecutionIdOrderByCreatedAtAsc(executionId);
     }
 }
-
