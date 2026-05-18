@@ -1,6 +1,7 @@
 package me.razorblack.flow_backend.persistence.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnTransformer;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -19,6 +20,7 @@ public class TriggerEntity {
     private String type;
 
     @Column(name = "config_json", nullable = false, columnDefinition = "jsonb")
+    @ColumnTransformer(write = "?::jsonb")
     private String configJson;
 
     @Column(name = "enabled")

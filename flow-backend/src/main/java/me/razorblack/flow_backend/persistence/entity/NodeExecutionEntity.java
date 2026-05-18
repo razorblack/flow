@@ -2,6 +2,7 @@ package me.razorblack.flow_backend.persistence.entity;
 
 import jakarta.persistence.*;
 import me.razorblack.flow_backend.model.NodeExecutionStatus;
+import org.hibernate.annotations.ColumnTransformer;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -24,9 +25,11 @@ public class NodeExecutionEntity {
     private NodeExecutionStatus status = NodeExecutionStatus.PENDING;
 
     @Column(name = "input_json", columnDefinition = "jsonb")
+    @ColumnTransformer(write = "?::jsonb")
     private String inputJson;
 
     @Column(name = "output_json", columnDefinition = "jsonb")
+    @ColumnTransformer(write = "?::jsonb")
     private String outputJson;
 
     @Column(name = "error")

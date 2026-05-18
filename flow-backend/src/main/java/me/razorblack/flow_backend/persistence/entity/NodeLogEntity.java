@@ -1,6 +1,7 @@
 package me.razorblack.flow_backend.persistence.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnTransformer;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -25,6 +26,7 @@ public class NodeLogEntity {
     private String message;
 
     @Column(name = "context_json", columnDefinition = "jsonb")
+    @ColumnTransformer(write = "?::jsonb")
     private String contextJson;
 
     @Column(name = "created_at")

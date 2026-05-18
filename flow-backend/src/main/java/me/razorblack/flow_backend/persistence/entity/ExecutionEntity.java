@@ -2,6 +2,7 @@ package me.razorblack.flow_backend.persistence.entity;
 
 import jakarta.persistence.*;
 import me.razorblack.flow_backend.model.ExecutionStatus;
+import org.hibernate.annotations.ColumnTransformer;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -24,6 +25,7 @@ public class ExecutionEntity {
     private ExecutionStatus status = ExecutionStatus.CREATED;
 
     @Column(name = "context_json", columnDefinition = "jsonb")
+    @ColumnTransformer(write = "?::jsonb")
     private String contextJson = "{}";
 
     @Column(name = "error")
@@ -190,4 +192,3 @@ public class ExecutionEntity {
         this.durationMs = durationMs;
     }
 }
-
